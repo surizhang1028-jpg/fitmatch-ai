@@ -1390,6 +1390,80 @@
         padding-right: 84px;
       }
     }
+
+    @media (max-width: 767px) {
+      .container {
+        width: min(100% - 20px, 100%);
+      }
+
+      .navbar,
+      .section-head,
+      .ai-explain,
+      .result-guide,
+      .cta-card {
+        align-items: stretch;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .navbar {
+        padding: 12px;
+      }
+
+      .nav-actions,
+      .hero-actions,
+      .card-footer,
+      .guide-actions,
+      .success-actions {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .btn {
+        width: 100%;
+        white-space: normal;
+        overflow-wrap: normal;
+      }
+
+      .hero,
+      .continue-panel,
+      .form-shell,
+      .form-grid,
+      .flow-grid,
+      .trust-ribbon,
+      .coach-grid,
+      .coach-meta,
+      .success-summary,
+      .time-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .flow-grid,
+      .coach-grid,
+      .dashboard,
+      .record-list,
+      .detail-grid {
+        gap: 22px;
+      }
+
+      h1 {
+        font-size: clamp(34px, 10vw, 47px);
+      }
+
+      .match-visual,
+      .visual-card,
+      .results-shell,
+      .coach-card,
+      .modal,
+      .cta-card {
+        width: 100%;
+        max-width: 100%;
+      }
+
+      .modal-backdrop {
+        padding: 14px;
+      }
+    }
   </style>
 </head>
 <body>
