@@ -1,0 +1,1237 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>教练详情 | FitMatch AI</title>
+  <style>
+    :root {
+      --bg: #f5f6f7;
+      --surface: #ffffff;
+      --ink: #08090b;
+      --muted: #626874;
+      --soft: #eceff2;
+      --line: rgba(8, 9, 11, 0.1);
+      --lime: #b8ff32;
+      --violet: #7257ff;
+      --blue: #2fd0ff;
+      --shadow: 0 24px 70px rgba(12, 18, 28, 0.14);
+      --shadow-soft: 0 14px 40px rgba(12, 18, 28, 0.08);
+      --radius-xl: 32px;
+      --radius-lg: 24px;
+      --radius-md: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 12% 7%, rgba(184, 255, 50, 0.2), transparent 30%),
+        radial-gradient(circle at 86% 2%, rgba(114, 87, 255, 0.16), transparent 28%),
+        linear-gradient(180deg, #fff 0%, var(--bg) 44%, #fff 100%);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      letter-spacing: 0;
+    }
+
+    body.modal-open {
+      overflow: hidden;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+      font: inherit;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+
+    .container {
+      width: min(1160px, calc(100% - 40px));
+      margin: 0 auto;
+    }
+
+    .nav-wrap {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      padding: 14px 0 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.7);
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(18px);
+    }
+
+    .navbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 62px;
+      padding: 10px 12px 10px 18px;
+      border: 1px solid rgba(8, 9, 11, 0.08);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.82);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .logo-mark {
+      display: grid;
+      place-items: center;
+      width: 38px;
+      height: 38px;
+      border-radius: 15px;
+      color: #07080a;
+      background: linear-gradient(135deg, var(--lime), #68eaff);
+      box-shadow: inset 0 -9px 18px rgba(0, 0, 0, 0.08);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 48px;
+      padding: 0 21px;
+      border-radius: 999px;
+      color: #050608;
+      background:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.7), transparent 44%),
+        linear-gradient(135deg, var(--lime), var(--blue));
+      box-shadow: 0 14px 32px rgba(47, 208, 255, 0.18), 0 12px 28px rgba(91, 132, 14, 0.2);
+      font-weight: 850;
+      white-space: nowrap;
+      transition: transform 0.22s ease, box-shadow 0.22s ease, background 0.22s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 18px 42px rgba(47, 208, 255, 0.24), 0 14px 34px rgba(91, 132, 14, 0.26);
+    }
+
+    .btn.dark {
+      color: #fff;
+      background: #08090b;
+      box-shadow: 0 16px 38px rgba(8, 9, 11, 0.28);
+    }
+
+    .btn.ghost {
+      color: #12151b;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.82);
+      box-shadow: none;
+    }
+
+    .hero {
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(300px, 0.72fr) minmax(0, 1fr);
+      gap: 34px;
+      align-items: stretch;
+      padding: 62px 0 48px;
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 28px -36px 16px;
+      z-index: -1;
+      border-radius: 56px;
+      background:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.8), rgba(247, 249, 250, 0.36)),
+        radial-gradient(circle at 18% 12%, rgba(184, 255, 50, 0.22), transparent 34%),
+        radial-gradient(circle at 88% 10%, rgba(47, 208, 255, 0.2), transparent 31%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.86);
+    }
+
+    .portrait-panel {
+      position: relative;
+      min-height: 610px;
+      padding: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.82);
+      border-radius: var(--radius-xl);
+      background: #fff;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .detail-avatar {
+      width: 100%;
+      height: 475px;
+      border-radius: 26px;
+      object-fit: cover;
+      background: #e8ebef;
+      box-shadow: inset 0 -80px 80px rgba(8, 9, 11, 0.06);
+    }
+
+    .portrait-caption {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 14px;
+      align-items: center;
+      margin-top: 16px;
+      padding: 16px;
+      border-radius: 22px;
+      color: #fff;
+      background: linear-gradient(150deg, #08090b, #171c24);
+    }
+
+    .portrait-caption span {
+      display: block;
+      color: rgba(255, 255, 255, 0.58);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .portrait-caption strong {
+      display: block;
+      margin-top: 4px;
+      font-size: 24px;
+      font-weight: 950;
+    }
+
+    .match-chip {
+      padding: 9px 12px;
+      border-radius: 999px;
+      color: #07100a;
+      background: var(--lime);
+      font-size: 12px;
+      font-weight: 950;
+      white-space: nowrap;
+    }
+
+    .profile-panel {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 28px;
+      padding: 34px;
+      border: 1px solid rgba(8, 9, 11, 0.08);
+      border-radius: var(--radius-xl);
+      background: rgba(255, 255, 255, 0.78);
+      box-shadow: var(--shadow-soft);
+      backdrop-filter: blur(16px);
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+      padding: 8px 13px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.74);
+      color: #232832;
+      font-size: 14px;
+      font-weight: 750;
+    }
+
+    .pulse {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: var(--lime);
+      box-shadow: 0 0 0 6px rgba(184, 255, 50, 0.26);
+    }
+
+    h1 {
+      font-size: clamp(44px, 6vw, 82px);
+      line-height: 1.02;
+      font-weight: 950;
+      letter-spacing: 0;
+    }
+
+    .gym {
+      margin-top: 14px;
+      color: var(--muted);
+      font-size: 20px;
+      font-weight: 760;
+    }
+
+    .summary {
+      max-width: 680px;
+      margin-top: 24px;
+      color: #525965;
+      font-size: 18px;
+      line-height: 1.8;
+    }
+
+    .tag-row,
+    .case-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+    }
+
+    .tag,
+    .case-tag {
+      padding: 8px 11px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 850;
+    }
+
+    .tag {
+      color: #2d3440;
+      background: #f0f2f4;
+    }
+
+    .case-tag {
+      color: #101216;
+      background: rgba(47, 208, 255, 0.14);
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .stat {
+      padding: 17px;
+      border: 1px solid rgba(8, 9, 11, 0.08);
+      border-radius: 22px;
+      background: #fff;
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 25px;
+      font-weight: 950;
+    }
+
+    .stat span {
+      display: block;
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 780;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .section {
+      padding: 38px 0 76px;
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 0.85fr) minmax(320px, 0.55fr);
+      gap: 22px;
+      align-items: start;
+    }
+
+    .panel {
+      padding: 26px;
+      border: 1px solid rgba(8, 9, 11, 0.08);
+      border-radius: var(--radius-xl);
+      background: rgba(255, 255, 255, 0.78);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .dark-panel {
+      color: #fff;
+      background: linear-gradient(150deg, #08090b, #171c24);
+      overflow: hidden;
+    }
+
+    .panel h2 {
+      font-size: clamp(26px, 3vw, 40px);
+      line-height: 1.15;
+      font-weight: 950;
+    }
+
+    .style-copy {
+      margin-top: 16px;
+      color: #4f5762;
+      font-size: 16px;
+      line-height: 1.85;
+    }
+
+    .dark-panel .style-copy {
+      color: rgba(255, 255, 255, 0.72);
+    }
+
+    .reviews {
+      display: grid;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .review {
+      padding: 17px;
+      border: 1px solid rgba(8, 9, 11, 0.08);
+      border-radius: 20px;
+      background: #fff;
+    }
+
+    .review-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 9px;
+      font-weight: 900;
+    }
+
+    .review-top span {
+      color: #8a929d;
+      font-size: 12px;
+      font-weight: 780;
+      white-space: nowrap;
+    }
+
+    .review p {
+      color: #404854;
+      font-size: 14px;
+      line-height: 1.75;
+    }
+
+    .price-card {
+      position: sticky;
+      top: 104px;
+    }
+
+    .price-label {
+      color: rgba(255, 255, 255, 0.58);
+      font-size: 13px;
+      font-weight: 780;
+    }
+
+    .price {
+      margin-top: 8px;
+      font-size: 54px;
+      line-height: 1;
+      font-weight: 950;
+    }
+
+    .price small {
+      color: rgba(255, 255, 255, 0.62);
+      font-size: 15px;
+      font-weight: 760;
+    }
+
+    .booking-note {
+      margin: 18px 0 24px;
+      color: rgba(255, 255, 255, 0.7);
+      line-height: 1.75;
+    }
+
+    .booked-state {
+      display: none;
+      margin-top: 12px;
+      padding: 13px 14px;
+      border-radius: 18px;
+      color: #d8ff83;
+      background: rgba(184, 255, 50, 0.12);
+      font-size: 13px;
+      font-weight: 850;
+    }
+
+    .booked-state.is-visible {
+      display: block;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      display: none;
+      place-items: center;
+      padding: 22px;
+      background: rgba(8, 9, 11, 0.52);
+      backdrop-filter: blur(10px);
+    }
+
+    .modal-backdrop.is-open {
+      display: grid;
+    }
+
+    .modal {
+      width: min(520px, 100%);
+      border-radius: 30px;
+      background: #fff;
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.28);
+      overflow: hidden;
+      animation: modalIn 0.24s ease forwards;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 22px 24px;
+      color: #fff;
+      background: linear-gradient(135deg, #08090b, #1a202a);
+    }
+
+    .modal-head h3 {
+      font-size: 22px;
+      font-weight: 950;
+    }
+
+    .modal-head p {
+      margin-top: 4px;
+      color: rgba(255, 255, 255, 0.68);
+      font-size: 13px;
+    }
+
+    .close-btn {
+      display: grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      color: #fff;
+      background: rgba(255, 255, 255, 0.12);
+      font-size: 24px;
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+
+    .close-btn:hover {
+      transform: rotate(4deg);
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .modal-body {
+      padding: 24px;
+    }
+
+    .booking-step {
+      display: block;
+    }
+
+    .booking-step.is-hidden {
+      display: none;
+    }
+
+    .success-step {
+      display: none;
+      text-align: center;
+    }
+
+    .success-step.is-visible {
+      display: block;
+    }
+
+    .success-mark {
+      display: grid;
+      place-items: center;
+      width: 66px;
+      height: 66px;
+      margin: 0 auto 16px;
+      border-radius: 24px;
+      color: #07100a;
+      background: linear-gradient(135deg, var(--lime), #dfffa2);
+      font-size: 34px;
+      font-weight: 950;
+      box-shadow: 0 14px 30px rgba(91, 132, 14, 0.18);
+    }
+
+    .success-step h4 {
+      margin: 0;
+      font-size: 26px;
+      font-weight: 950;
+    }
+
+    .success-summary {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin: 18px 0;
+      text-align: left;
+    }
+
+    .success-box {
+      padding: 14px;
+      border-radius: 18px;
+      background: #f6f7f8;
+    }
+
+    .success-box span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .success-box b {
+      display: block;
+      margin-top: 5px;
+      font-size: 16px;
+      font-weight: 950;
+    }
+
+    .success-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .time-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin: 14px 0 22px;
+    }
+
+    .time-option {
+      min-height: 48px;
+      border: 1px solid #dfe3e7;
+      border-radius: 16px;
+      background: #f8f9fa;
+      color: #222832;
+      font-weight: 850;
+      transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .time-option:hover,
+    .time-option.selected {
+      transform: translateY(-1px);
+      border-color: var(--lime);
+      background: var(--lime);
+    }
+
+    .modal-note {
+      margin-top: 14px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.65;
+    }
+
+    @keyframes modalIn {
+      from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @media (max-width: 900px) {
+      .hero,
+      .detail-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .portrait-panel {
+        min-height: 0;
+      }
+
+      .detail-avatar {
+        height: min(72vw, 520px);
+      }
+
+      .price-card {
+        position: static;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .container {
+        width: min(100% - 28px, 1160px);
+      }
+
+      .navbar {
+        border-radius: 22px;
+      }
+
+      .hero {
+        padding: 42px 0 32px;
+      }
+
+      .hero::before {
+        inset: 16px -10px 8px;
+        border-radius: 32px;
+      }
+
+      .profile-panel,
+      .panel {
+        padding: 18px;
+        border-radius: 24px;
+      }
+
+      .portrait-caption,
+      .stat-grid,
+      .actions {
+        grid-template-columns: 1fr;
+      }
+
+      .actions .btn {
+        width: 100%;
+        min-height: 54px;
+      }
+
+      .success-actions {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .time-grid,
+      .success-summary {
+        grid-template-columns: 1fr;
+      }
+
+      h1 {
+        font-size: clamp(38px, 12vw, 54px);
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="nav-wrap">
+    <div class="container">
+      <nav class="navbar" aria-label="主导航">
+        <a class="logo" href="index.html">
+          <span class="logo-mark">FM</span>
+          <span>FitMatch AI</span>
+        </a>
+        <div class="nav-actions">
+          <a class="btn ghost" href="user.html">我的 / 个人中心</a>
+          <a class="btn ghost" href="index.html#results">返回首页</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="container hero">
+      <aside class="portrait-panel">
+        <img class="detail-avatar" id="coachAvatar" src="" alt="教练头像" />
+        <div class="portrait-caption">
+          <div>
+            <span>AI 推荐匹配度</span>
+            <strong id="coachMatch">92% Match</strong>
+          </div>
+          <div class="match-chip" id="coachDistance">2.3km</div>
+        </div>
+      </aside>
+
+      <section class="profile-panel" aria-labelledby="coachName">
+        <div>
+          <div class="eyebrow"><span class="pulse"></span>教练详情 · 私教体验课</div>
+          <h1 id="coachName">Mia Chen</h1>
+          <p class="gym" id="coachGym">CoreFit Studio</p>
+          <p class="summary" id="coachIntro">以动作质量和可持续节奏为核心，帮助新手把训练变成稳定习惯。</p>
+        </div>
+
+        <div class="tag-row" id="coachTags"></div>
+
+        <div class="stat-grid">
+          <div class="stat"><strong id="coachPrice">¥280/节</strong><span>课程价格</span></div>
+          <div class="stat"><strong id="coachRating">4.9</strong><span>用户评分</span></div>
+          <div class="stat"><strong id="coachStudents">420+学员</strong><span>已服务学员</span></div>
+        </div>
+
+        <div class="actions">
+          <a class="btn ghost" href="index.html#results">返回首页</a>
+          <button class="btn dark" id="bookTrial" type="button">预约体验课</button>
+        </div>
+      </section>
+    </section>
+
+    <section class="section">
+      <div class="container detail-grid">
+        <div class="panel">
+          <h2>训练风格介绍</h2>
+          <p class="style-copy" id="styleIntro"></p>
+          <div class="case-row" id="caseTags"></div>
+        </div>
+
+        <aside class="panel dark-panel price-card">
+          <div class="price-label">体验课价格</div>
+          <div class="price" id="sidePrice">¥280<small>/节</small></div>
+          <p class="booking-note" id="bookingNote">体验课包含 15 分钟目标沟通、基础动作评估和一节 45 分钟训练。</p>
+          <button class="btn" id="sideBookTrial" type="button">预约体验课</button>
+          <div class="booked-state" id="bookedState">已为你预留体验课名额，顾问将在稍后联系确认时间。</div>
+        </aside>
+
+        <div class="panel">
+          <h2>用户评价</h2>
+          <div class="reviews" id="reviewList"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="bookingModal" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-head">
+        <div>
+          <h3 id="modalTitle">预约体验课</h3>
+          <p id="modalCoachName">选择一个可预约时间</p>
+        </div>
+        <button class="close-btn" type="button" id="closeModal" aria-label="关闭">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="booking-step" id="bookingStep">
+          <strong>可选时间</strong>
+          <div class="time-grid" id="timeGrid">
+            <button class="time-option selected" type="button">周二 19:30</button>
+            <button class="time-option" type="button">周三 12:00</button>
+            <button class="time-option" type="button">周五 20:00</button>
+            <button class="time-option" type="button">周日 10:30</button>
+          </div>
+          <button class="btn dark" id="confirmBooking" type="button">确认预约体验课</button>
+          <p class="modal-note" id="bookingHint">体验课为 45 分钟，系统会预留 15 分钟沟通训练目标和身体情况。</p>
+        </div>
+        <div class="success-step" id="successStep">
+          <div class="success-mark">✓</div>
+          <h4>预约成功</h4>
+          <p class="modal-note">体验课已为你预留，正式上课前教练会先确认训练目标和身体状态。</p>
+          <p class="modal-note">已添加到你的训练记录中</p>
+          <div class="success-summary">
+            <div class="success-box">
+              <span>教练</span>
+              <b id="successCoachName">Mia Chen</b>
+            </div>
+            <div class="success-box">
+              <span>预约时间</span>
+              <b id="successTime">周二 19:30</b>
+            </div>
+          </div>
+          <div class="success-actions">
+            <button class="btn dark" id="returnHomeBtn" type="button">返回首页</button>
+            <button class="btn ghost" id="continueBrowsingBtn" type="button">继续浏览</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const coaches = {
+      "mia-chen": {
+        name: "Mia Chen",
+        gym: "CoreFit Studio",
+        avatar: "https://randomuser.me/api/portraits/women/44.jpg",
+        distance: "2.3km",
+        rating: "4.9",
+        students: "420+学员",
+        pricePerSession: "¥280/节",
+        match: 92,
+        tags: ["减脂", "新手友好", "力量训练"],
+        cases: ["8周减脂", "围度管理", "习惯建立"],
+        intro: "Mia 擅长把减脂训练拆成可坚持的小周期，用力量训练、饮食记录和恢复管理帮新手稳定进入状态。",
+        styleIntro: "她的课程节奏不会追求一上来就练到崩溃，而是先确认呼吸、核心和主要动作模式。每节课会保留清晰的训练记录，并根据睡眠、压力和酸痛反馈调整强度。适合想认真减脂，但不想被极端饮食和高压训练消耗掉的人。",
+        reviews: [
+          { name: "周女士", meta: "训练 9 周", text: "之前办过很多卡都没坚持，这次最有帮助的是她会告诉我为什么这么练。体重不是掉最快的，但腰围变化很明显。" },
+          { name: "Leo", meta: "体验课转正式课", text: "动作讲得很细，尤其深蹲和硬拉不会让我硬上重量。练完累但不是那种第二天不能走路的累。" },
+          { name: "阿敏", meta: "减脂塑形", text: "饮食建议比较现实，可以外食也能调整。她不会制造焦虑，这点对我很重要。" },
+          { name: "Yuki", meta: "新手入门", text: "第一次感觉私教课不是被推着买课，而是在认真帮我找到适合自己的训练节奏。" }
+        ]
+      },
+      "alex-zhou": {
+        name: "Alex Zhou",
+        gym: "Urban Strength Lab",
+        avatar: "https://randomuser.me/api/portraits/men/32.jpg",
+        distance: "3.8km",
+        rating: "4.8",
+        students: "300+学员",
+        pricePerSession: "¥360/节",
+        match: 85,
+        tags: ["减脂", "增肌", "数据跟踪"],
+        cases: ["平台期突破", "体态改善", "代谢提升"],
+        intro: "Alex 偏数据化训练，适合希望同时提升力量和身体线条的用户。",
+        styleIntro: "他的训练会记录动作容量、心率区间和恢复感受，再把减脂目标落到每周训练负荷里。课程要求清晰，但保护和动作回归做得细，适合已经有一点运动基础、想突破平台期的人。",
+        reviews: [
+          { name: "小孟", meta: "训练 12 周", text: "终于不再只盯体重了，力量上来以后线条变化更明显，训练表也看得懂。" },
+          { name: "陈先生", meta: "平台期突破", text: "强度比我以前练得高，但安排得很有逻辑，不是乱加重量。" },
+          { name: "Nina", meta: "减脂增肌", text: "每次都会复盘上周数据，有种项目管理身体的感觉，很适合我。" }
+        ]
+      },
+      "lin-kiki": {
+        name: "林可 Kiki",
+        gym: "Shape Room 24",
+        avatar: "https://randomuser.me/api/portraits/women/68.jpg",
+        distance: "1.6km",
+        rating: "4.7",
+        students: "260+学员",
+        pricePerSession: "¥220/节",
+        match: 78,
+        tags: ["减脂", "新手友好", "核心训练"],
+        cases: ["腰腹塑形", "通勤训练", "基础力量"],
+        intro: "Kiki 适合时间碎片化、希望低压力开始训练的用户。",
+        styleIntro: "她会把训练安排得比较轻巧，重视核心、臀腿和上背激活。课程沟通感强，适合从办公室直接过来训练的人，重点是让用户先稳定出勤，再逐步提高强度。",
+        reviews: [
+          { name: "小北", meta: "下班训练", text: "离公司近真的救命，Kiki 的课不会让我第二天上班废掉。" },
+          { name: "Momo", meta: "核心训练", text: "以前卷腹腰疼，她重新教我怎么发力，现在练腹更有感觉。" },
+          { name: "张女士", meta: "入门减脂", text: "价格比较轻，节奏也舒服，适合我这种刚开始不想压力太大的人。" }
+        ]
+      },
+      "ethan-li": {
+        name: "Ethan Li",
+        gym: "Iron Method Club",
+        avatar: "https://randomuser.me/api/portraits/men/76.jpg",
+        distance: "2.9km",
+        rating: "4.9",
+        students: "510+学员",
+        pricePerSession: "¥420/节",
+        match: 92,
+        tags: ["增肌", "力量训练", "数据跟踪"],
+        cases: ["深蹲提升", "肌肉增长", "周期训练"],
+        intro: "Ethan 擅长力量周期和增肌训练，适合目标明确、愿意记录训练表现的人。",
+        styleIntro: "他的课程偏系统化，会围绕深蹲、硬拉、卧推和辅助训练做周期安排。每次训练都有主项目标和技术重点，适合想把力量练扎实、同时提升围度的人。",
+        reviews: [
+          { name: "阿杰", meta: "力量周期", text: "第一次知道增肌不是每次都练到力竭，重量推进很稳，肩膀也没再乱疼。" },
+          { name: "Will", meta: "三大项提升", text: "记录非常细，动作视频会回看纠正，三个月深蹲涨了不少。" },
+          { name: "许先生", meta: "增肌训练", text: "要求高但不是吼人型，逻辑清楚，所以我愿意照做。" }
+        ]
+      },
+      "chris-wang": {
+        name: "Chris Wang",
+        gym: "Urban Strength Lab",
+        avatar: "https://randomuser.me/api/portraits/men/41.jpg",
+        distance: "4.1km",
+        rating: "4.8",
+        students: "330+学员",
+        pricePerSession: "¥380/节",
+        match: 85,
+        tags: ["增肌", "力量训练", "高要求"],
+        cases: ["卧推提升", "肩背塑形", "动作保护"],
+        intro: "Chris 的训练要求偏高，但动作保护和技术细节做得很稳。",
+        styleIntro: "他的课程适合愿意被严格要求的人。每节课都会明确主训练目标，并围绕肩背、胸推和下肢力量安排辅助动作。强度不低，但会根据动作质量及时降阶。",
+        reviews: [
+          { name: "阿然", meta: "肩背训练", text: "他要求很细，肩胛怎么收、手肘怎么走都会盯，练完背部终于有感觉。" },
+          { name: "Henry", meta: "卧推提升", text: "以前卧推总肩疼，调整动作后舒服很多，重量也慢慢上来了。" },
+          { name: "小鱼", meta: "规律训练", text: "不算温柔型教练，但很负责。适合需要有人推一把的人。" }
+        ]
+      },
+      "zhao-yiming": {
+        name: "赵一鸣",
+        gym: "PeakForm Fitness",
+        avatar: "https://randomuser.me/api/portraits/men/15.jpg",
+        distance: "1.9km",
+        rating: "4.6",
+        students: "190+学员",
+        pricePerSession: "¥260/节",
+        match: 78,
+        tags: ["增肌", "新手友好", "器械训练"],
+        cases: ["基础力量", "训练习惯", "器械入门"],
+        intro: "一鸣适合刚开始接触增肌训练、想先学会器械和基础动作的人。",
+        styleIntro: "他的课程会从器械轨迹、呼吸和稳定性讲起，不急着堆训练容量。适合对健身房有点陌生、希望先建立安全感和训练习惯的用户。",
+        reviews: [
+          { name: "小赵", meta: "器械入门", text: "以前进健身房不知道练什么，现在至少能自己完成一套基础训练。" },
+          { name: "Mason", meta: "基础力量", text: "价格合适，讲解也耐心，不会让我一开始就做太复杂的动作。" },
+          { name: "夏天", meta: "新手训练", text: "他会把器械调节和发力点讲清楚，这对新手真的很友好。" }
+        ]
+      },
+      "nora-xu": {
+        name: "Nora Xu",
+        gym: "Align Studio",
+        avatar: "https://randomuser.me/api/portraits/women/21.jpg",
+        distance: "1.8km",
+        rating: "4.9",
+        students: "390+学员",
+        pricePerSession: "¥320/节",
+        match: 92,
+        tags: ["体态改善", "新手友好", "核心训练"],
+        cases: ["圆肩改善", "骨盆稳定", "肩颈放松"],
+        intro: "Nora 擅长动作评估和低冲击训练，适合久坐、肩颈紧张和体态改善需求。",
+        styleIntro: "她会先看站姿、呼吸和关节活动度，再安排核心、背部和髋部训练。课程不追求大量出汗，而是让身体重新学会稳定和正确发力。",
+        reviews: [
+          { name: "佳佳", meta: "体态改善", text: "六周后拍照对比挺明显，肩颈打开了，含胸也少很多。" },
+          { name: "Tina", meta: "久坐人群", text: "课后给的小练习很实用，在办公室也能做，坚持下来腰酸轻了。" },
+          { name: "林先生", meta: "核心重建", text: "不是花架子，动作看起来简单但很精准，练完身体轻很多。" }
+        ]
+      },
+      "grace-lin": {
+        name: "Grace Lin",
+        gym: "CoreFit Studio",
+        avatar: "https://randomuser.me/api/portraits/women/55.jpg",
+        distance: "2.6km",
+        rating: "4.8",
+        students: "280+学员",
+        pricePerSession: "¥360/节",
+        match: 85,
+        tags: ["普拉提", "体态改善", "呼吸训练"],
+        cases: ["核心激活", "体态改善", "呼吸重建"],
+        intro: "Grace 擅长把普拉提器械和力量基础结合，改善核心控制和身体线条。",
+        styleIntro: "她的课程节奏安静但不松散，会通过呼吸、核心和髋肩控制找到身体代偿的源头。适合想改善体态，又希望训练过程更精细的人。",
+        reviews: [
+          { name: "晴晴", meta: "普拉提训练", text: "不是只拍照好看的课，是真的能感觉到核心慢慢会发力了。" },
+          { name: "Vivian", meta: "呼吸训练", text: "她讲呼吸和骨盆位置特别清楚，练完站姿都不一样。" },
+          { name: "林小姐", meta: "体态改善", text: "课程强度刚好，细节很多，适合不喜欢吵闹健身房氛围的人。" }
+        ]
+      },
+      "ben-sun": {
+        name: "Ben Sun",
+        gym: "Motion Base Gym",
+        avatar: "https://randomuser.me/api/portraits/men/64.jpg",
+        distance: "4.4km",
+        rating: "4.7",
+        students: "240+学员",
+        pricePerSession: "¥300/节",
+        match: 78,
+        tags: ["力量训练", "体态改善", "灵活性"],
+        cases: ["肩颈放松", "髋部灵活", "背部激活"],
+        intro: "Ben 偏功能训练路线，适合想改善灵活性和基础力量的人。",
+        styleIntro: "他的训练会把热身、灵活性、力量动作和课后拉伸串起来，特别关注肩颈、髋部和上背活动度。适合久坐但也想练出力量基础的用户。",
+        reviews: [
+          { name: "大陈", meta: "肩颈放松", text: "课后给的小拉伸很有用，坚持做以后脖子紧张少了很多。" },
+          { name: "Ruby", meta: "髋部灵活", text: "以前深蹲蹲不下去，他先帮我处理活动度，动作自然多了。" },
+          { name: "小马", meta: "功能训练", text: "通勤远一点，但课程内容扎实，不是只带着流汗。" }
+        ]
+      },
+      "daniel-he": {
+        name: "Daniel He",
+        gym: "Motion Base Gym",
+        avatar: "https://randomuser.me/api/portraits/men/52.jpg",
+        distance: "2.1km",
+        rating: "4.9",
+        students: "310+学员",
+        pricePerSession: "¥480/节",
+        match: 92,
+        tags: ["运动康复", "体态改善", "新手友好"],
+        cases: ["膝盖稳定", "腰背恢复", "低风险训练"],
+        intro: "Daniel 偏谨慎和评估驱动，适合有旧伤、恢复期或需要低风险训练的人。",
+        styleIntro: "他的体验课会先做基础动作筛查，再决定训练强度。课程里会频繁确认疼痛、稳定性和代偿情况，不会为了出汗牺牲安全感。",
+        reviews: [
+          { name: "老周", meta: "膝盖恢复", text: "之前深蹲一直怕，他没有急着让我练重量，而是先把稳定性找回来。" },
+          { name: "Iris", meta: "腰背恢复", text: "每次都会问当天身体状态，训练强度调得准，这让我很安心。" },
+          { name: "Ken", meta: "恢复训练", text: "动作解释很专业，但不会听不懂。练了几周后走路和爬楼都舒服些。" }
+        ]
+      },
+      "sophia-gu": {
+        name: "Sophia Gu",
+        gym: "Align Studio",
+        avatar: "https://randomuser.me/api/portraits/women/39.jpg",
+        distance: "3.2km",
+        rating: "4.8",
+        students: "270+学员",
+        pricePerSession: "¥420/节",
+        match: 85,
+        tags: ["运动康复", "核心训练", "呼吸训练"],
+        cases: ["腰背舒缓", "核心重建", "低冲击训练"],
+        intro: "Sophia 擅长核心重建和低冲击训练，适合恢复期和腰背紧张用户。",
+        styleIntro: "她会用比较细的方式处理呼吸、骨盆和核心稳定，再逐步加入力量动作。课程强度控制温和，适合需要先恢复身体信任感的人。",
+        reviews: [
+          { name: "安安", meta: "腰背舒缓", text: "她不会催我硬练，每次都会问当天状态，腰背紧的时候会马上调整。" },
+          { name: "赵女士", meta: "核心重建", text: "动作看着不大，但练完很累，而且是那种身体变稳的累。" },
+          { name: "Echo", meta: "低冲击训练", text: "很适合不想跳、不想冲刺的人，安全感很强。" }
+        ]
+      },
+      "wu-hao": {
+        name: "吴昊 Hao",
+        gym: "PeakForm Fitness",
+        avatar: "https://randomuser.me/api/portraits/men/23.jpg",
+        distance: "1.4km",
+        rating: "4.6",
+        students: "180+学员",
+        pricePerSession: "¥260/节",
+        match: 78,
+        tags: ["新手友好", "力量训练", "灵活性"],
+        cases: ["训练恢复", "基础稳定", "低预算体验"],
+        intro: "Hao 是性价比友好的恢复训练选择，适合先把基础稳定性练回来。",
+        styleIntro: "他的课程更偏基础和务实，会反复确认动作是否舒服、关节是否稳定，再逐渐加入力量训练。适合预算敏感、但希望有人把关动作安全的用户。",
+        reviews: [
+          { name: "小吴", meta: "恢复训练", text: "价格合适，动作会反复确认，不会让我为了效果硬扛不舒服。" },
+          { name: "阿青", meta: "基础稳定", text: "他讲得比较直白，容易听懂，练完也会给简单作业。" },
+          { name: "May", meta: "入门体验", text: "适合先试试看的人，距离近，节奏也不会有压力。" }
+        ]
+      }
+    };
+
+    const fallbackCoach = coaches["mia-chen"];
+    const params = new URLSearchParams(window.location.search);
+    const coach = coaches[params.get("coach")] || fallbackCoach;
+    const priceNumber = coach.pricePerSession.replace("/节", "");
+    const modal = document.getElementById("bookingModal");
+    const modalCoachName = document.getElementById("modalCoachName");
+    const closeModal = document.getElementById("closeModal");
+    const confirmBooking = document.getElementById("confirmBooking");
+    const timeGrid = document.getElementById("timeGrid");
+    const bookingStep = document.getElementById("bookingStep");
+    const successStep = document.getElementById("successStep");
+    const successCoachName = document.getElementById("successCoachName");
+    const successTime = document.getElementById("successTime");
+    const returnHomeBtn = document.getElementById("returnHomeBtn");
+    const continueBrowsingBtn = document.getElementById("continueBrowsingBtn");
+    let activeCoachName = coach.name;
+
+    const userStorageKey = "fitmatchUserExperience";
+    const defaultUserData = {
+      goals: [],
+      preferences: null,
+      bookings: [],
+      viewedCoaches: [],
+      lastGoal: "",
+      lastSelectedCoachId: ""
+    };
+
+    function readUserData() {
+      try {
+        return { ...defaultUserData, ...JSON.parse(localStorage.getItem(userStorageKey)) };
+      } catch (error) {
+        return { ...defaultUserData };
+      }
+    }
+
+    function writeUserData(data) {
+      localStorage.setItem(userStorageKey, JSON.stringify({ ...defaultUserData, ...data }));
+    }
+
+    function upsertRecent(list, item, limit = 4) {
+      return [item, ...list.filter(entry => entry.id !== item.id)].slice(0, limit);
+    }
+
+    function saveViewedCoach() {
+      const data = readUserData();
+      data.viewedCoaches = upsertRecent(data.viewedCoaches || [], {
+        id: params.get("coach") || "mia-chen",
+        name: coach.name,
+        gym: coach.gym,
+        avatar: coach.avatar,
+        match: coach.match,
+        pricePerSession: coach.pricePerSession,
+        viewedAt: new Date().toISOString()
+      });
+      data.lastSelectedCoachId = params.get("coach") || "mia-chen";
+      writeUserData(data);
+    }
+
+    function saveBooking(time) {
+      const data = readUserData();
+      const coachId = params.get("coach") || "mia-chen";
+      data.bookings = [{
+        id: `${coachId}-${Date.now()}`,
+        coachId,
+        coachName: coach.name,
+        gym: coach.gym,
+        avatar: coach.avatar,
+        time,
+        status: "已预约体验课",
+        bookedAt: new Date().toISOString()
+      }, ...(data.bookings || [])].slice(0, 5);
+      data.lastSelectedCoachId = coachId;
+      data.viewedCoaches = upsertRecent(data.viewedCoaches || [], {
+        id: coachId,
+        name: coach.name,
+        gym: coach.gym,
+        avatar: coach.avatar,
+        match: coach.match,
+        pricePerSession: coach.pricePerSession,
+        viewedAt: new Date().toISOString()
+      });
+      writeUserData(data);
+    }
+
+    document.title = `${coach.name} 教练详情 | FitMatch AI`;
+    document.getElementById("coachAvatar").src = coach.avatar;
+    document.getElementById("coachAvatar").alt = `${coach.name} 教练头像`;
+    document.getElementById("coachName").textContent = coach.name;
+    document.getElementById("coachGym").textContent = coach.gym;
+    document.getElementById("coachIntro").textContent = coach.intro;
+    document.getElementById("coachMatch").textContent = `${coach.match}% Match`;
+    document.getElementById("coachDistance").textContent = coach.distance;
+    document.getElementById("coachPrice").textContent = coach.pricePerSession;
+    document.getElementById("coachRating").textContent = coach.rating;
+    document.getElementById("coachStudents").textContent = coach.students;
+    document.getElementById("styleIntro").textContent = coach.styleIntro;
+    document.getElementById("sidePrice").innerHTML = `${priceNumber}<small>/节</small>`;
+    document.getElementById("coachTags").innerHTML = coach.tags.map(tag => `<span class="tag">${tag}</span>`).join("");
+    document.getElementById("caseTags").innerHTML = coach.cases.map(item => `<span class="case-tag">${item}</span>`).join("");
+    document.getElementById("reviewList").innerHTML = coach.reviews.map(review => `
+      <article class="review">
+        <div class="review-top"><strong>${review.name}</strong><span>${review.meta}</span></div>
+        <p>“${review.text}”</p>
+      </article>
+    `).join("");
+    saveViewedCoach();
+
+    function openBooking(name) {
+      activeCoachName = name;
+      modalCoachName.textContent = `${name} · 选择一个可预约时间`;
+      bookingStep.classList.remove("is-hidden");
+      successStep.classList.remove("is-visible");
+      modal.classList.add("is-open");
+      modal.setAttribute("aria-hidden", "false");
+      document.body.classList.add("modal-open");
+    }
+
+    function closeBooking() {
+      modal.classList.remove("is-open");
+      modal.setAttribute("aria-hidden", "true");
+      document.body.classList.remove("modal-open");
+      confirmBooking.textContent = "确认预约体验课";
+      bookingStep.classList.remove("is-hidden");
+      successStep.classList.remove("is-visible");
+      modalCoachName.textContent = "选择一个可预约时间";
+    }
+
+    function showBookingSuccess() {
+      const selectedTime = timeGrid.querySelector(".time-option.selected").textContent;
+      saveBooking(selectedTime);
+      successCoachName.textContent = activeCoachName;
+      successTime.textContent = selectedTime;
+      modalCoachName.textContent = "体验课已成功预约";
+      document.getElementById("bookedState").classList.add("is-visible");
+      document.getElementById("bookTrial").textContent = "已提交预约";
+      document.getElementById("sideBookTrial").textContent = "已提交预约";
+      bookingStep.classList.add("is-hidden");
+      successStep.classList.add("is-visible");
+    }
+
+    document.getElementById("bookTrial").addEventListener("click", () => openBooking(coach.name));
+    document.getElementById("sideBookTrial").addEventListener("click", () => openBooking(coach.name));
+    closeModal.addEventListener("click", closeBooking);
+
+    modal.addEventListener("click", event => {
+      if (event.target === modal) closeBooking();
+    });
+
+    timeGrid.addEventListener("click", event => {
+      const button = event.target.closest(".time-option");
+      if (!button) return;
+      timeGrid.querySelectorAll(".time-option").forEach(item => item.classList.remove("selected"));
+      button.classList.add("selected");
+    });
+
+    confirmBooking.addEventListener("click", showBookingSuccess);
+
+    returnHomeBtn.addEventListener("click", () => {
+      window.location.href = "index.html#results";
+    });
+
+    continueBrowsingBtn.addEventListener("click", closeBooking);
+
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && modal.classList.contains("is-open")) closeBooking();
+    });
+  </script>
+</body>
+</html>

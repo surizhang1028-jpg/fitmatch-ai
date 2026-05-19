@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>我的 / 个人中心 | FitMatch AI</title>
+  <style>
+    :root {
+      --bg: #f5f6f7;
+      --surface: #ffffff;
+      --ink: #08090b;
+      --muted: #626874;
+      --line: rgba(8, 9, 11, 0.1);
+      --lime: #b8ff32;
+      --blue: #2fd0ff;
+      --shadow: 0 24px 70px rgba(12, 18, 28, 0.14);
+      --shadow-soft: 0 14px 40px rgba(12, 18, 28, 0.08);
+      --radius-xl: 32px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 12% 7%, rgba(184, 255, 50, 0.2), transparent 30%),
+        radial-gradient(circle at 86% 2%, rgba(47, 208, 255, 0.18), transparent 28%),
+        linear-gradient(180deg, #fff 0%, var(--bg) 48%, #fff 100%);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      letter-spacing: 0;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+
+    .container {
+      width: min(1160px, calc(100% - 40px));
+      margin: 0 auto;
+    }
+
+    .nav-wrap {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      padding: 14px 0 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.7);
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(18px);
+    }
+
+    .navbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 62px;
+      padding: 10px 12px 10px 18px;
+      border: 1px solid rgba(8, 9, 11, 0.08);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.82);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .logo,
+    .nav-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo {
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .logo-mark {
+      display: grid;
+      place-items: center;
+      width: 38px;
+      height: 38px;
+      border-radius: 15px;
+      color: #07080a;
+      background: linear-gradient(135deg, var(--lime), #68eaff);
+      box-shadow: inset 0 -9px 18px rgba(0, 0, 0, 0.08);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 48px;
+      padding: 0 21px;
+      border-radius: 999px;
+      color: #050608;
+      background:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.7), transparent 44%),
+        linear-gradient(135deg, var(--lime), var(--blue));
+      box-shadow: 0 14px 32px rgba(47, 208, 255, 0.18), 0 12px 28px rgba(91, 132, 14, 0.2);
+      font-weight: 850;
+      white-space: nowrap;
+    }
+
+    .btn.ghost {
+      color: #12151b;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.82);
+      box-shadow: none;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(280px, 0.42fr);
+      gap: 22px;
+      align-items: stretch;
+      padding: 64px 0 34px;
+    }
+
+    .hero-panel,
+    .profile-card,
+    .panel {
+      border: 1px solid rgba(8, 9, 11, 0.08);
+      border-radius: var(--radius-xl);
+      background: rgba(255, 255, 255, 0.8);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .hero-panel {
+      padding: 34px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+      padding: 8px 13px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.74);
+      color: #232832;
+      font-size: 14px;
+      font-weight: 750;
+    }
+
+    .pulse {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: var(--lime);
+      box-shadow: 0 0 0 6px rgba(184, 255, 50, 0.26);
+    }
+
+    h1 {
+      max-width: 760px;
+      font-size: clamp(42px, 6vw, 78px);
+      line-height: 1.03;
+      font-weight: 950;
+    }
+
+    .hero-copy {
+      max-width: 680px;
+      margin-top: 20px;
+      color: #525965;
+      font-size: 18px;
+      line-height: 1.8;
+    }
+
+    .profile-card {
+      padding: 24px;
+      color: #fff;
+      background:
+        radial-gradient(circle at 84% 16%, rgba(184, 255, 50, 0.22), transparent 34%),
+        linear-gradient(150deg, #08090b, #171c24);
+      box-shadow: var(--shadow);
+    }
+
+    .profile-card span {
+      color: rgba(255, 255, 255, 0.58);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .profile-card strong {
+      display: block;
+      margin-top: 10px;
+      font-size: 34px;
+      line-height: 1.1;
+      font-weight: 950;
+    }
+
+    .profile-card p {
+      margin-top: 14px;
+      color: rgba(255, 255, 255, 0.68);
+      line-height: 1.7;
+    }
+
+    .section {
+      padding: 36px 0 78px;
+    }
+
+    .dashboard {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .panel {
+      padding: 24px;
+    }
+
+    .panel h2 {
+      font-size: clamp(26px, 3vw, 38px);
+      line-height: 1.15;
+      font-weight: 950;
+    }
+
+    .panel-desc {
+      margin-top: 8px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .tag-row,
+    .record-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .tag {
+      padding: 9px 12px;
+      border-radius: 999px;
+      color: #101216;
+      background: rgba(184, 255, 50, 0.52);
+      font-size: 13px;
+      font-weight: 850;
+    }
+
+    .record-list {
+      display: grid;
+    }
+
+    .record-card {
+      display: grid;
+      grid-template-columns: 58px minmax(0, 1fr) auto;
+      gap: 12px;
+      align-items: center;
+      padding: 14px;
+      border-radius: 20px;
+      background: #fff;
+      box-shadow: 0 10px 26px rgba(12, 18, 28, 0.06);
+    }
+
+    .record-card img {
+      width: 58px;
+      height: 58px;
+      border-radius: 18px;
+      object-fit: cover;
+      background: #e8ebef;
+    }
+
+    .record-card h3 {
+      font-size: 18px;
+      font-weight: 950;
+    }
+
+    .record-card p {
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .record-status {
+      padding: 8px 10px;
+      border-radius: 999px;
+      color: #07100a;
+      background: var(--lime);
+      font-size: 12px;
+      font-weight: 950;
+      white-space: nowrap;
+    }
+
+    .empty {
+      margin-top: 18px;
+      padding: 18px;
+      border: 1px dashed rgba(8, 9, 11, 0.16);
+      border-radius: 20px;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.58);
+      line-height: 1.7;
+    }
+
+    @media (max-width: 860px) {
+      .hero,
+      .dashboard {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .container {
+        width: min(100% - 28px, 1160px);
+      }
+
+      .navbar {
+        align-items: flex-start;
+        border-radius: 22px;
+      }
+
+      .nav-actions {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .btn {
+        min-height: 44px;
+        padding: 0 14px;
+      }
+
+      .hero {
+        padding-top: 42px;
+      }
+
+      .hero-panel,
+      .profile-card,
+      .panel {
+        padding: 18px;
+        border-radius: 24px;
+      }
+
+      .record-card {
+        grid-template-columns: 58px minmax(0, 1fr);
+      }
+
+      .record-status {
+        grid-column: 1 / -1;
+        width: fit-content;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="nav-wrap">
+    <div class="container">
+      <nav class="navbar" aria-label="主导航">
+        <a class="logo" href="index.html">
+          <span class="logo-mark">FM</span>
+          <span>FitMatch AI</span>
+        </a>
+        <div class="nav-actions">
+          <a class="btn ghost" href="index.html#continueTraining">继续训练推荐</a>
+          <a class="btn ghost" href="index.html#results">返回首页</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="container hero">
+      <div class="hero-panel">
+        <div class="eyebrow"><span class="pulse"></span>我的 / 个人中心</div>
+        <h1>你的训练目标、偏好和预约记录</h1>
+        <p class="hero-copy">这里不需要真实登录，页面会读取本机 localStorage 中的体验数据。完成预约或浏览教练后，记录会自动出现在这里。</p>
+      </div>
+      <aside class="profile-card">
+        <span>当前训练档案</span>
+        <strong id="profileSummary">等待你的第一次选择</strong>
+        <p id="profileHint">根据你在首页修改的匹配条件自动更新。</p>
+      </aside>
+    </section>
+
+    <section class="section">
+      <div class="container dashboard">
+        <article class="panel">
+          <h2>我的训练目标</h2>
+          <p class="panel-desc">根据你在首页选择的训练目标自动更新。</p>
+          <div class="tag-row" id="goalList"></div>
+        </article>
+
+        <article class="panel">
+          <h2>我的偏好</h2>
+          <p class="panel-desc">用于模拟下一次推荐时的排序依据。</p>
+          <div class="tag-row" id="preferenceList"></div>
+        </article>
+
+        <article class="panel">
+          <h2>最近预约记录</h2>
+          <p class="panel-desc">刚刚预约成功的教练会显示在最前面。</p>
+          <div class="record-list" id="bookingList"></div>
+        </article>
+
+        <article class="panel">
+          <h2>浏览过的教练</h2>
+          <p class="panel-desc">从首页推荐卡片或详情页浏览过的教练都会记录。</p>
+          <div class="record-list" id="viewedList"></div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const userStorageKey = "fitmatchUserExperience";
+    const defaultUserData = {
+      goals: [],
+      preferences: null,
+      bookings: [],
+      viewedCoaches: [],
+      lastGoal: "",
+      lastSelectedCoachId: ""
+    };
+
+    function readUserData() {
+      try {
+        return { ...defaultUserData, ...JSON.parse(localStorage.getItem(userStorageKey)) };
+      } catch (error) {
+        return { ...defaultUserData };
+      }
+    }
+
+    function renderTags(target, items) {
+      if (!items || items.length === 0) {
+        target.innerHTML = `<div class="empty">还没有训练目标。回到首页修改匹配条件后，这里会同步更新。</div>`;
+        return;
+      }
+
+      target.innerHTML = items.map(item => `<span class="tag">${item}</span>`).join("");
+    }
+
+    function renderPreferences(target, preferences) {
+      if (!preferences) {
+        target.innerHTML = `<div class="empty">还没有偏好记录。根据你在首页修改的匹配条件自动更新。</div>`;
+        return;
+      }
+
+      const items = [
+        `目标：${preferences.goalLabel}`,
+        `预算：${preferences.budgetLabel}`,
+        `风格：${preferences.styleLabel}`
+      ].filter(item => !item.endsWith("："));
+
+      target.innerHTML = items.map(item => `<span class="tag">${item}</span>`).join("");
+    }
+
+    function renderRecords(target, items, emptyText, type) {
+      if (!items || items.length === 0) {
+        target.innerHTML = `<div class="empty">${emptyText}</div>`;
+        return;
+      }
+
+      target.innerHTML = items.map(item => `
+        <a class="record-card" href="coach.html?coach=${item.coachId || item.id}">
+          <img src="${item.avatar}" alt="${item.coachName || item.name} 教练头像" />
+          <div>
+            <h3>${item.coachName || item.name}</h3>
+            <p>${item.gym} · ${type === "booking" ? item.time : `${item.match}% Match · ${item.pricePerSession}`}</p>
+          </div>
+          <span class="record-status">${type === "booking" ? item.status : "已浏览"}</span>
+        </a>
+      `).join("");
+    }
+
+    const data = readUserData();
+    renderTags(document.getElementById("goalList"), data.goals);
+    renderPreferences(document.getElementById("preferenceList"), data.preferences);
+    renderRecords(document.getElementById("bookingList"), data.bookings, "还没有预约记录。完成一次体验课预约后，刚刚预约的教练会出现在这里。", "booking");
+    renderRecords(document.getElementById("viewedList"), data.viewedCoaches, "还没有浏览记录。去首页查看推荐教练后，这里会保留最近浏览过的教练。", "viewed");
+
+    if (data.bookings?.length) {
+      const latest = data.bookings[0];
+      document.getElementById("profileSummary").textContent = `${latest.coachName} · ${latest.time}`;
+      document.getElementById("profileHint").textContent = "最近一次预约已添加到你的训练记录中，可继续从个人中心查看。";
+    } else if (data.preferences) {
+      document.getElementById("profileSummary").textContent = `${data.preferences.goalLabel} · ${data.preferences.styleLabel}`;
+      document.getElementById("profileHint").textContent = `${data.preferences.budgetLabel}，继续匹配后会更新推荐和浏览记录。`;
+    }
+  </script>
+</body>
+</html>

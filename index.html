@@ -1,0 +1,2529 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FitMatch AI | AI 健身教练匹配器</title>
+  <style>
+    :root {
+      --bg: #f5f6f7;
+      --surface: #ffffff;
+      --ink: #08090b;
+      --muted: #626874;
+      --soft: #eceff2;
+      --line: rgba(8, 9, 11, 0.1);
+      --lime: #b8ff32;
+      --violet: #7257ff;
+      --blue: #2fd0ff;
+      --shadow: 0 24px 70px rgba(12, 18, 28, 0.14);
+      --shadow-soft: 0 14px 40px rgba(12, 18, 28, 0.08);
+      --radius-xl: 32px;
+      --radius-lg: 24px;
+      --radius-md: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 12% 7%, rgba(184, 255, 50, 0.2), transparent 30%),
+        radial-gradient(circle at 86% 2%, rgba(114, 87, 255, 0.16), transparent 28%),
+        linear-gradient(180deg, #fff 0%, var(--bg) 42%, #fff 100%);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      letter-spacing: 0;
+    }
+
+    body.modal-open {
+      overflow: hidden;
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .page {
+      overflow: hidden;
+    }
+
+    .container {
+      width: min(1200px, calc(100% - 40px));
+      margin: 0 auto;
+    }
+
+    .nav-wrap {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      padding: 14px 0 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.7);
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(18px);
+    }
+
+    .navbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 62px;
+      padding: 10px 12px 10px 18px;
+      border: 1px solid rgba(8, 9, 11, 0.08);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.82);
+      box-shadow: 0 14px 40px rgba(12, 18, 28, 0.08);
+    }
+
+    .logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .logo-mark {
+      display: grid;
+      place-items: center;
+      width: 38px;
+      height: 38px;
+      border-radius: 15px;
+      color: #07080a;
+      background: linear-gradient(135deg, var(--lime), #68eaff);
+      box-shadow: inset 0 -9px 18px rgba(0, 0, 0, 0.08);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #333842;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .nav-links a {
+      padding: 10px 13px;
+      border-radius: 999px;
+      transition: background 0.22s ease, color 0.22s ease;
+    }
+
+    .nav-links a:hover {
+      color: #000;
+      background: #f0f2f4;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 48px;
+      padding: 0 21px;
+      border-radius: 999px;
+      color: #050608;
+      background:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.7), transparent 44%),
+        linear-gradient(135deg, var(--lime), var(--blue));
+      box-shadow: 0 14px 32px rgba(47, 208, 255, 0.18), 0 12px 28px rgba(91, 132, 14, 0.2);
+      font-weight: 850;
+      white-space: nowrap;
+      transition: transform 0.22s ease, box-shadow 0.22s ease, background 0.22s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 18px 42px rgba(47, 208, 255, 0.24), 0 14px 34px rgba(91, 132, 14, 0.26);
+    }
+
+    .btn.dark {
+      color: #fff;
+      background: #08090b;
+      box-shadow: 0 16px 38px rgba(8, 9, 11, 0.28);
+    }
+
+    .btn.dark:hover {
+      background: #171a20;
+    }
+
+    .btn.ghost {
+      color: #12151b;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.82);
+      box-shadow: none;
+    }
+
+    .btn.ghost:hover {
+      background: #fff;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .hero {
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(0, 1.04fr) minmax(360px, 0.86fr);
+      gap: 46px;
+      align-items: center;
+      min-height: 700px;
+      padding: 82px 0 54px;
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 28px -40px 24px;
+      z-index: -1;
+      border-radius: 56px;
+      background:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.8), rgba(247, 249, 250, 0.36)),
+        radial-gradient(circle at 20% 16%, rgba(184, 255, 50, 0.22), transparent 34%),
+        radial-gradient(circle at 86% 18%, rgba(47, 208, 255, 0.2), transparent 31%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.86);
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 22px;
+      padding: 8px 13px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.74);
+      box-shadow: 0 12px 28px rgba(12, 18, 28, 0.06);
+      color: #232832;
+      font-size: 14px;
+      font-weight: 750;
+    }
+
+    .pulse {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: var(--lime);
+      box-shadow: 0 0 0 6px rgba(184, 255, 50, 0.26);
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+
+    h1 {
+      max-width: 790px;
+      font-size: clamp(44px, 6vw, 82px);
+      line-height: 1.03;
+      font-weight: 950;
+      letter-spacing: 0;
+    }
+
+    .accent-text {
+      position: relative;
+      display: inline-block;
+    }
+
+    .accent-text::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 7px;
+      z-index: -1;
+      height: 18px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(184, 255, 50, 0.86), rgba(47, 208, 255, 0.48));
+    }
+
+    .hero-copy {
+      max-width: 650px;
+      margin-top: 24px;
+      color: #525965;
+      font-size: 19px;
+      line-height: 1.8;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 34px;
+    }
+
+    .trust-ribbon {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 42px;
+      padding: 14px;
+      border: 1px solid rgba(8, 9, 11, 0.08);
+      border-radius: 28px;
+      background: rgba(255, 255, 255, 0.74);
+      box-shadow: var(--shadow-soft);
+      backdrop-filter: blur(16px);
+    }
+
+    .trust-item {
+      padding: 16px;
+      border-radius: 20px;
+      background: #fff;
+    }
+
+    .trust-item strong {
+      display: block;
+      font-size: 24px;
+      font-weight: 950;
+    }
+
+    .trust-item span {
+      display: block;
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 750;
+    }
+
+    .match-visual {
+      position: relative;
+      min-height: 540px;
+    }
+
+    .visual-card {
+      position: relative;
+      padding: 26px;
+      border: 1px solid rgba(255, 255, 255, 0.82);
+      border-radius: var(--radius-xl);
+      color: #fff;
+      background: linear-gradient(145deg, rgba(8, 9, 11, 0.98), rgba(27, 31, 39, 0.96));
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .visual-card::before {
+      content: "";
+      position: absolute;
+      inset: -78px -58px auto auto;
+      width: 230px;
+      height: 230px;
+      border-radius: 50%;
+      background: rgba(184, 255, 50, 0.22);
+      filter: blur(5px);
+    }
+
+    .visual-top {
+      position: relative;
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+      align-items: flex-start;
+    }
+
+    .visual-label {
+      color: rgba(255, 255, 255, 0.62);
+      font-size: 13px;
+    }
+
+    .score-ring {
+      display: grid;
+      place-items: center;
+      width: 138px;
+      height: 138px;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at center, #11151b 56%, transparent 57%),
+        conic-gradient(var(--lime) 0 92%, rgba(255, 255, 255, 0.12) 92% 100%);
+      box-shadow: inset 0 0 24px rgba(255, 255, 255, 0.06);
+    }
+
+    .score-ring strong {
+      display: block;
+      font-size: 38px;
+      line-height: 1;
+    }
+
+    .score-ring span {
+      display: block;
+      margin-top: 4px;
+      color: rgba(255, 255, 255, 0.56);
+      font-size: 12px;
+      text-align: center;
+    }
+
+    .visual-title {
+      position: relative;
+      margin-top: 44px;
+      font-size: 32px;
+      line-height: 1.22;
+      font-weight: 900;
+    }
+
+    .visual-list {
+      position: relative;
+      display: grid;
+      gap: 14px;
+      margin-top: 26px;
+    }
+
+    .visual-row {
+      display: grid;
+      grid-template-columns: 42px 1fr auto;
+      gap: 12px;
+      align-items: center;
+      padding: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .visual-icon {
+      display: grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      border-radius: 16px;
+      color: #090b0f;
+      background: var(--lime);
+      font-weight: 950;
+    }
+
+    .visual-row b {
+      display: block;
+      font-size: 15px;
+    }
+
+    .visual-row small {
+      display: block;
+      margin-top: 3px;
+      color: rgba(255, 255, 255, 0.56);
+    }
+
+    .visual-pill {
+      padding: 7px 10px;
+      border-radius: 999px;
+      color: var(--lime);
+      background: rgba(184, 255, 50, 0.12);
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .section {
+      padding: 78px 0;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 26px;
+      margin-bottom: 28px;
+    }
+
+    .section-kicker {
+      display: block;
+      margin-bottom: 10px;
+      color: #6a6f78;
+      font-size: 13px;
+      font-weight: 850;
+      text-transform: uppercase;
+    }
+
+    h2 {
+      font-size: clamp(30px, 4vw, 50px);
+      line-height: 1.15;
+      font-weight: 950;
+    }
+
+    .section-desc {
+      max-width: 465px;
+      color: var(--muted);
+      line-height: 1.8;
+    }
+
+    .flow-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .continue-panel {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(280px, 0.42fr);
+      gap: 18px;
+      align-items: stretch;
+      padding: 24px;
+      border: 1px solid rgba(8, 9, 11, 0.08);
+      border-radius: var(--radius-xl);
+      background:
+        linear-gradient(135deg, rgba(184, 255, 50, 0.16), rgba(47, 208, 255, 0.08)),
+        rgba(255, 255, 255, 0.82);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .continue-copy {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    .continue-copy p {
+      max-width: 680px;
+      color: var(--muted);
+      line-height: 1.75;
+    }
+
+    .continue-card {
+      padding: 18px;
+      border-radius: 24px;
+      background: #fff;
+      box-shadow: 0 12px 32px rgba(12, 18, 28, 0.07);
+    }
+
+    .continue-card img {
+      width: 100%;
+      height: 190px;
+      border-radius: 20px;
+      object-fit: cover;
+      background: #e8ebef;
+    }
+
+    .continue-card h3 {
+      margin-top: 14px;
+      font-size: 22px;
+      font-weight: 950;
+    }
+
+    .continue-card p {
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .flow-step {
+      position: relative;
+      padding: 22px;
+      min-height: 150px;
+      border: 1px solid rgba(8, 9, 11, 0.08);
+      border-radius: 24px;
+      background: #fff;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .flow-step:not(:last-child)::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      right: -16px;
+      width: 16px;
+      height: 2px;
+      background: linear-gradient(90deg, var(--lime), var(--blue));
+    }
+
+    .flow-icon {
+      display: grid;
+      place-items: center;
+      width: 46px;
+      height: 46px;
+      margin-bottom: 18px;
+      border-radius: 16px;
+      color: #07080a;
+      background: linear-gradient(135deg, var(--lime), #dfffa2);
+      font-size: 20px;
+      font-weight: 950;
+    }
+
+    .flow-step h3 {
+      font-size: 18px;
+      font-weight: 900;
+    }
+
+    .flow-step p {
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.65;
+    }
+
+    .form-shell {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 330px;
+      gap: 20px;
+      padding: 22px;
+      border: 1px solid rgba(8, 9, 11, 0.08);
+      border-radius: var(--radius-xl);
+      background: rgba(255, 255, 255, 0.76);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .field {
+      padding: 18px;
+      border: 1px solid rgba(8, 9, 11, 0.08);
+      border-radius: 24px;
+      background: #fff;
+      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+    }
+
+    .field:hover {
+      transform: translateY(-2px);
+      border-color: rgba(8, 9, 11, 0.18);
+      box-shadow: 0 16px 34px rgba(12, 18, 28, 0.08);
+    }
+
+    .field label {
+      display: block;
+      margin-bottom: 12px;
+      color: #1b1f26;
+      font-size: 14px;
+      font-weight: 850;
+    }
+
+    .input {
+      width: 100%;
+      height: 48px;
+      padding: 0 14px;
+      border: 1px solid #e0e4e8;
+      border-radius: 16px;
+      outline: none;
+      color: #141820;
+      background: #f7f8fa;
+      transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .input:focus {
+      border-color: #111317;
+      background: #fff;
+      box-shadow: 0 0 0 4px rgba(184, 255, 50, 0.28);
+    }
+
+    .option-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+    }
+
+    .option {
+      min-height: 38px;
+      padding: 0 13px;
+      border: 1px solid #dfe3e7;
+      border-radius: 999px;
+      color: #343a45;
+      background: #f8f9fa;
+      font-size: 13px;
+      font-weight: 750;
+      transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .option:hover {
+      transform: translateY(-1px);
+      border-color: #bfc6cf;
+      background: #fff;
+    }
+
+    .option.selected {
+      color: #060708;
+      border-color: rgba(184, 255, 50, 0.95);
+      background: var(--lime);
+    }
+
+    .match-panel {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 100%;
+      padding: 22px;
+      border-radius: 26px;
+      color: #fff;
+      background: linear-gradient(150deg, #08090b, #171c24);
+      overflow: hidden;
+    }
+
+    .match-panel::before {
+      content: "";
+      position: absolute;
+      inset: auto -72px -90px auto;
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      background: rgba(114, 87, 255, 0.34);
+    }
+
+    .match-panel > * {
+      position: relative;
+    }
+
+    .panel-kicker {
+      color: rgba(255, 255, 255, 0.58);
+      font-size: 13px;
+      font-weight: 750;
+    }
+
+    .panel-score {
+      margin-top: 18px;
+      font-size: 56px;
+      line-height: 1;
+      font-weight: 950;
+    }
+
+    .panel-score span {
+      color: var(--lime);
+    }
+
+    .panel-copy {
+      margin-top: 14px;
+      color: rgba(255, 255, 255, 0.68);
+      line-height: 1.72;
+    }
+
+    .panel-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 22px 0;
+    }
+
+    .panel-tags span {
+      padding: 8px 10px;
+      border-radius: 999px;
+      color: #d8ff83;
+      background: rgba(184, 255, 50, 0.12);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .results-shell {
+      min-height: 520px;
+      padding: 22px;
+      border: 1px solid rgba(8, 9, 11, 0.08);
+      border-radius: var(--radius-xl);
+      background: rgba(255, 255, 255, 0.76);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .ai-explain {
+      display: none;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 18px;
+      padding: 22px;
+      border: 1px solid rgba(8, 9, 11, 0.08);
+      border-radius: 24px;
+      background:
+        linear-gradient(135deg, rgba(184, 255, 50, 0.16), rgba(47, 208, 255, 0.08)),
+        #fff;
+    }
+
+    .ai-explain.is-visible {
+      display: flex;
+    }
+
+    .ai-explain h3 {
+      font-size: 22px;
+      font-weight: 950;
+    }
+
+    .ai-explain p {
+      max-width: 760px;
+      margin-top: 8px;
+      color: #4f5762;
+      line-height: 1.75;
+    }
+
+    .ai-explain p span {
+      display: block;
+    }
+
+    .loading {
+      display: none;
+      place-items: center;
+      min-height: 420px;
+      border: 1px dashed rgba(8, 9, 11, 0.16);
+      border-radius: 26px;
+      background: rgba(255, 255, 255, 0.62);
+      text-align: center;
+    }
+
+    .loading.is-visible {
+      display: grid;
+    }
+
+    .loader {
+      width: 56px;
+      height: 56px;
+      margin: 0 auto 18px;
+      border-radius: 50%;
+      border: 5px solid #edf0f3;
+      border-top-color: var(--lime);
+      animation: spin 0.9s linear infinite;
+    }
+
+    .loading strong {
+      display: block;
+      font-size: 22px;
+      font-weight: 950;
+    }
+
+    .loading p {
+      margin-top: 8px;
+      color: var(--muted);
+    }
+
+    .empty-state {
+      display: grid;
+      place-items: center;
+      min-height: 420px;
+      padding: 40px;
+      border: 1px dashed rgba(8, 9, 11, 0.16);
+      border-radius: 26px;
+      background: rgba(255, 255, 255, 0.62);
+      text-align: center;
+    }
+
+    .empty-state strong {
+      display: block;
+      font-size: 24px;
+      font-weight: 950;
+    }
+
+    .empty-state p {
+      max-width: 460px;
+      margin-top: 10px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .coach-grid {
+      display: none;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .coach-grid.is-visible {
+      display: grid;
+    }
+
+    .result-guide {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      margin-top: 18px;
+      padding: 22px;
+      border: 1px solid rgba(8, 9, 11, 0.08);
+      border-radius: 24px;
+      background: #fff;
+      box-shadow: 0 12px 32px rgba(12, 18, 28, 0.06);
+    }
+
+    .result-guide.is-visible {
+      display: flex;
+    }
+
+    .result-guide h3 {
+      font-size: 22px;
+      font-weight: 950;
+    }
+
+    .result-guide p {
+      margin-top: 7px;
+      color: var(--muted);
+      line-height: 1.65;
+    }
+
+    .guide-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .coach-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      min-height: 100%;
+      padding: 18px;
+      border: 1px solid rgba(8, 9, 11, 0.08);
+      border-radius: 26px;
+      background: #fff;
+      box-shadow: 0 12px 32px rgba(12, 18, 28, 0.07);
+      opacity: 0;
+      transform: translateY(18px);
+      animation: cardIn 0.55s ease forwards;
+      animation-delay: var(--delay, 0ms);
+      cursor: pointer;
+    }
+
+    .coach-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 20px 46px rgba(12, 18, 28, 0.13);
+    }
+
+    .coach-top {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .coach-avatar {
+      width: 72px;
+      height: 72px;
+      border-radius: 24px;
+      object-fit: cover;
+      background: #e8ebef;
+      box-shadow: 0 10px 24px rgba(12, 18, 28, 0.12);
+    }
+
+    .coach-title {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .coach-title h3 {
+      font-size: 20px;
+      font-weight: 950;
+    }
+
+    .coach-title p {
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: 13px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .match-badge {
+      align-self: flex-start;
+      padding: 8px 10px;
+      border-radius: 999px;
+      color: #07100a;
+      background: var(--lime);
+      font-size: 12px;
+      font-weight: 950;
+      white-space: nowrap;
+    }
+
+    .coach-meta {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin: 18px 0 14px;
+    }
+
+    .meta-box {
+      padding: 10px;
+      border-radius: 16px;
+      background: #f6f7f8;
+    }
+
+    .meta-box b {
+      display: block;
+      font-size: 15px;
+      font-weight: 950;
+    }
+
+    .meta-box span {
+      display: block;
+      margin-top: 3px;
+      color: #737a84;
+      font-size: 11px;
+      font-weight: 750;
+    }
+
+    .tag-row,
+    .case-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .tag {
+      padding: 7px 9px;
+      border-radius: 999px;
+      color: #2d3440;
+      background: #f0f2f4;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .case-tag {
+      padding: 7px 9px;
+      border-radius: 999px;
+      color: #101216;
+      background: rgba(47, 208, 255, 0.14);
+      font-size: 12px;
+      font-weight: 850;
+    }
+
+    .reason {
+      margin-top: 12px;
+      color: #3f4652;
+      font-size: 13px;
+      line-height: 1.65;
+    }
+
+    .reason span {
+      display: block;
+    }
+
+    .choice-hint {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 16px;
+      color: #28313c;
+      background: rgba(184, 255, 50, 0.22);
+      font-size: 13px;
+      font-weight: 850;
+      line-height: 1.55;
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: auto;
+      padding-top: 18px;
+    }
+
+    .price {
+      font-size: 20px;
+      font-weight: 950;
+      white-space: nowrap;
+    }
+
+    .price small {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 750;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      display: none;
+      place-items: center;
+      padding: 22px;
+      background: rgba(8, 9, 11, 0.52);
+      backdrop-filter: blur(10px);
+    }
+
+    .modal-backdrop.is-open {
+      display: grid;
+    }
+
+    .modal {
+      width: min(520px, 100%);
+      border-radius: 30px;
+      background: #fff;
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.28);
+      overflow: hidden;
+      animation: modalIn 0.24s ease forwards;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 22px 24px;
+      color: #fff;
+      background: linear-gradient(135deg, #08090b, #1a202a);
+    }
+
+    .modal-head h3 {
+      font-size: 22px;
+      font-weight: 950;
+    }
+
+    .modal-head p {
+      margin-top: 4px;
+      color: rgba(255, 255, 255, 0.68);
+      font-size: 13px;
+    }
+
+    .close-btn {
+      display: grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      color: #fff;
+      background: rgba(255, 255, 255, 0.12);
+      font-size: 24px;
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+
+    .close-btn:hover {
+      transform: rotate(4deg);
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .modal-body {
+      padding: 24px;
+    }
+
+    .booking-step {
+      display: block;
+    }
+
+    .booking-step.is-hidden {
+      display: none;
+    }
+
+    .success-step {
+      display: none;
+      text-align: center;
+    }
+
+    .success-step.is-visible {
+      display: block;
+    }
+
+    .success-mark {
+      display: grid;
+      place-items: center;
+      width: 66px;
+      height: 66px;
+      margin: 0 auto 16px;
+      border-radius: 24px;
+      color: #07100a;
+      background: linear-gradient(135deg, var(--lime), #dfffa2);
+      font-size: 34px;
+      font-weight: 950;
+      box-shadow: 0 14px 30px rgba(91, 132, 14, 0.18);
+    }
+
+    .success-step h4 {
+      margin: 0;
+      font-size: 26px;
+      font-weight: 950;
+    }
+
+    .success-summary {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin: 18px 0;
+      text-align: left;
+    }
+
+    .success-box {
+      padding: 14px;
+      border-radius: 18px;
+      background: #f6f7f8;
+    }
+
+    .success-box span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .success-box b {
+      display: block;
+      margin-top: 5px;
+      font-size: 16px;
+      font-weight: 950;
+    }
+
+    .success-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .time-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin: 14px 0 22px;
+    }
+
+    .time-option {
+      min-height: 48px;
+      border: 1px solid #dfe3e7;
+      border-radius: 16px;
+      background: #f8f9fa;
+      color: #222832;
+      font-weight: 850;
+      transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .time-option:hover,
+    .time-option.selected {
+      transform: translateY(-1px);
+      border-color: var(--lime);
+      background: var(--lime);
+    }
+
+    .modal-note {
+      margin-top: 14px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.65;
+    }
+
+    .bottom-cta {
+      padding: 0 0 76px;
+    }
+
+    .cta-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 22px;
+      padding: 34px;
+      border: 1px solid rgba(8, 9, 11, 0.08);
+      border-radius: 32px;
+      color: #fff;
+      background:
+        radial-gradient(circle at 84% 18%, rgba(184, 255, 50, 0.22), transparent 34%),
+        linear-gradient(135deg, #08090b, #1a202a);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .cta-card h2 {
+      max-width: 680px;
+      font-size: clamp(30px, 4vw, 48px);
+    }
+
+    .cta-card p {
+      max-width: 580px;
+      margin-top: 10px;
+      color: rgba(255, 255, 255, 0.68);
+      line-height: 1.75;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    @keyframes cardIn {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes modalIn {
+      from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @media (max-width: 980px) {
+      .hero {
+        grid-template-columns: 1fr;
+        min-height: 0;
+      }
+
+      .match-visual {
+        min-height: 0;
+      }
+
+      .form-shell {
+        grid-template-columns: 1fr;
+      }
+
+      .flow-grid,
+      .coach-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .flow-step::after {
+        display: none;
+      }
+
+      .section-head,
+      .ai-explain,
+      .result-guide,
+      .cta-card {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .container {
+        width: min(100% - 28px, 1200px);
+      }
+
+      .nav-links {
+        display: none;
+      }
+
+      .navbar {
+        border-radius: 22px;
+      }
+
+      .hero {
+        padding: 48px 0 34px;
+      }
+
+      .hero::before {
+        inset: 16px -10px 8px;
+        border-radius: 32px;
+      }
+
+      h1 {
+        font-size: clamp(38px, 12vw, 54px);
+      }
+
+      .hero-copy {
+        font-size: 16px;
+      }
+
+      .hero-actions,
+      .card-footer,
+      .guide-actions,
+      .success-actions {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .btn {
+        width: 100%;
+        min-height: 54px;
+      }
+
+      .trust-ribbon,
+      .form-grid,
+      .flow-grid,
+      .coach-grid,
+      .coach-meta,
+      .time-grid,
+      .success-summary {
+        grid-template-columns: 1fr;
+      }
+
+      .section {
+        padding: 54px 0;
+      }
+
+      .visual-card,
+      .form-shell,
+      .results-shell,
+      .cta-card {
+        border-radius: 24px;
+        padding: 16px;
+      }
+
+      .bottom-cta {
+        padding-bottom: 46px;
+      }
+
+      .visual-top {
+        flex-direction: column;
+      }
+
+      .score-ring {
+        width: 124px;
+        height: 124px;
+      }
+
+      .visual-row {
+        grid-template-columns: 42px 1fr;
+      }
+
+      .visual-pill {
+        grid-column: 1 / -1;
+        width: fit-content;
+      }
+
+      .coach-top {
+        align-items: flex-start;
+      }
+
+      .match-badge {
+        position: absolute;
+        top: 18px;
+        right: 18px;
+      }
+
+      .coach-title {
+        padding-right: 84px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="nav-wrap">
+      <div class="container">
+        <nav class="navbar" aria-label="主导航">
+          <a class="logo" href="#top">
+            <span class="logo-mark">FM</span>
+            <span>FitMatch AI</span>
+          </a>
+          <div class="nav-links">
+            <a href="#flow">流程</a>
+            <a href="#matcher">智能匹配</a>
+            <a href="#results">教练推荐</a>
+          </div>
+          <div class="nav-actions">
+            <a class="btn ghost" href="user.html">我的 / 个人中心</a>
+            <button class="btn dark" type="button" data-start-match>开始智能匹配</button>
+          </div>
+        </nav>
+      </div>
+    </header>
+
+    <main id="top">
+      <section class="container hero">
+        <div>
+          <div class="eyebrow"><span class="pulse"></span>AI 健身教练匹配器 · 北京 / 上海 / 深圳可体验</div>
+          <h1>把合适的<span class="accent-text">私人教练 智能匹配</span>到你身边</h1>
+          <p class="hero-copy">基于训练目标、预算、地理距离、教练口碑和真实成功案例，FitMatch AI 为你筛选更适合长期坚持的私教。</p>
+          <div class="hero-actions">
+            <button class="btn" type="button" data-start-match>开始智能匹配</button>
+            <a class="btn ghost" href="#flow">查看使用流程</a>
+          </div>
+          <div class="trust-ribbon" aria-label="平台信任数据">
+            <div class="trust-item">
+              <strong>10,000+</strong>
+              <span>已服务 10,000+ 用户</span>
+            </div>
+            <div class="trust-item">
+              <strong>92%</strong>
+              <span>平均匹配满意度 92%</span>
+            </div>
+            <div class="trust-item">
+              <strong>20+</strong>
+              <span>覆盖 20+ 城市</span>
+            </div>
+          </div>
+        </div>
+
+        <aside class="match-visual" aria-label="智能匹配预览">
+          <div class="visual-card">
+            <div class="visual-top">
+              <div>
+                <div class="visual-label">今日最佳匹配</div>
+                <div class="visual-title">目标、预算和距离一起算，推荐不再只看销量。</div>
+              </div>
+              <div class="score-ring">
+                <div>
+                  <strong id="matchScore">92%</strong>
+                  <span>Match</span>
+                </div>
+              </div>
+            </div>
+            <div class="visual-list">
+              <div class="visual-row">
+                <span class="visual-icon">1</span>
+                <div>
+                  <b id="coachName">Mia Chen</b>
+                  <small>CoreFit Studio · 减脂塑形</small>
+                </div>
+                <span class="visual-pill">2.3km</span>
+              </div>
+              <div class="visual-row">
+                <span class="visual-icon">2</span>
+                <div>
+                  <b id="planFocus">8周减脂计划</b>
+                  <small>每周 3 次训练 + 饮食打卡</small>
+                </div>
+                <span class="visual-pill">¥280/节</span>
+              </div>
+              <div class="visual-row">
+                <span class="visual-icon">3</span>
+                <div>
+                  <b id="matchReason">新手友好优先</b>
+                  <small>根据训练经验自动避开高强度冲刺型课程</small>
+                </div>
+                <span class="visual-pill">4.9分</span>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </section>
+
+      <section id="flow" class="section">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <span class="section-kicker">How it works</span>
+              <h2>四步完成匹配和预约</h2>
+            </div>
+            <p class="section-desc">用更少的问题完成更可靠的初筛，把时间留给真正的体验课。</p>
+          </div>
+          <div class="flow-grid">
+            <article class="flow-step">
+              <div class="flow-icon">01</div>
+              <h3>填写需求</h3>
+              <p>选择目标、经验、训练频率和预算区间。</p>
+            </article>
+            <article class="flow-step">
+              <div class="flow-icon">02</div>
+              <h3>AI分析</h3>
+              <p>综合距离、评分、案例和课程强度进行排序。</p>
+            </article>
+            <article class="flow-step">
+              <div class="flow-icon">03</div>
+              <h3>智能匹配</h3>
+              <p>输出匹配度、推荐理由和真实评价摘要。</p>
+            </article>
+            <article class="flow-step">
+              <div class="flow-icon">04</div>
+              <h3>预约体验</h3>
+              <p>选择时间，确认体验课，后续可继续筛选。</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="continueTraining" class="section">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <span class="section-kicker">Continue</span>
+              <h2>继续训练推荐</h2>
+            </div>
+            <p class="section-desc">根据你上一次选择或浏览的教练，模拟推荐下一位更适合继续了解的教练。</p>
+          </div>
+          <div class="continue-panel">
+            <div class="continue-copy">
+              <div>
+                <span class="section-kicker" id="continueKicker">上次偏好 · 减脂塑形</span>
+                <h3 id="continueTitle">从 Mia Chen 的训练节奏继续</h3>
+                <p id="continueReason">你最近关注了新手友好和减脂塑形，推荐先了解同样强调动作质量和可持续训练的教练。</p>
+              </div>
+              <div class="hero-actions">
+                <a class="btn dark" id="continueCoachLink" href="coach.html?coach=mia-chen">查看推荐教练</a>
+                <a class="btn ghost" href="user.html">查看我的记录</a>
+              </div>
+            </div>
+            <article class="continue-card">
+              <img id="continueAvatar" src="https://randomuser.me/api/portraits/women/44.jpg" alt="推荐教练头像" />
+              <h3 id="continueCoachName">Mia Chen</h3>
+              <p id="continueCoachMeta">CoreFit Studio · 92% Match · ¥280/节</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="matcher" class="section">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <span class="section-kicker">Matcher</span>
+              <h2>告诉 AI 你想怎么练</h2>
+            </div>
+            <p class="section-desc">Demo 使用假数据，但评价、价格、距离和教练画像按真实产品逻辑组织。</p>
+          </div>
+
+          <div class="form-shell">
+            <div class="form-grid">
+              <div class="field">
+                <label>训练目标</label>
+                <div class="option-group" data-group="goal">
+                  <button class="option selected" type="button" data-value="fatLoss">减脂塑形</button>
+                  <button class="option" type="button" data-value="muscle">增肌力量</button>
+                  <button class="option" type="button" data-value="posture">体态改善</button>
+                  <button class="option" type="button" data-value="rehab">运动康复</button>
+                </div>
+              </div>
+              <div class="field">
+                <label>训练经验</label>
+                <div class="option-group" data-group="experience">
+                  <button class="option selected" type="button" data-value="beginner">刚开始练</button>
+                  <button class="option" type="button" data-value="regular">规律训练</button>
+                  <button class="option" type="button" data-value="advanced">高阶训练</button>
+                </div>
+              </div>
+              <div class="field">
+                <label>每周频率</label>
+                <div class="option-group" data-group="frequency">
+                  <button class="option" type="button" data-value="1">1次</button>
+                  <button class="option selected" type="button" data-value="3">2-3次</button>
+                  <button class="option" type="button" data-value="5">4次以上</button>
+                </div>
+              </div>
+              <div class="field">
+                <label>预算范围</label>
+                <select class="input" id="budget">
+                  <option value="280">¥200-¥300 / 节</option>
+                  <option value="380" selected>¥300-¥400 / 节</option>
+                  <option value="500">¥400-¥500 / 节</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>训练风格</label>
+                <div class="option-group" data-group="style">
+                  <button class="option selected" type="button" data-value="patient">耐心细致</button>
+                  <button class="option" type="button" data-value="strict">高要求</button>
+                  <button class="option" type="button" data-value="data">数据跟踪</button>
+                </div>
+              </div>
+              <div class="field">
+                <label>器械偏好</label>
+                <div class="option-group" data-group="equipment">
+                  <button class="option selected" type="button" data-value="gym">综合健身房</button>
+                  <button class="option" type="button" data-value="free">自由重量</button>
+                  <button class="option" type="button" data-value="pilates">普拉提器械</button>
+                </div>
+              </div>
+            </div>
+
+            <aside class="match-panel">
+              <div>
+                <div class="panel-kicker">实时预估</div>
+                <div class="panel-score"><span>3</span> 位</div>
+                <p class="panel-copy">已根据当前条件筛出同城高评分教练。点击匹配后会生成推荐解释和排序结果。</p>
+                <div class="panel-tags">
+                  <span>减脂专家</span>
+                  <span>新手友好</span>
+                  <span>距离优先</span>
+                  <span>口碑筛选</span>
+                </div>
+              </div>
+              <button class="btn" type="button" data-start-match>开始智能匹配</button>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <section id="results" class="section">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <span class="section-kicker">Recommendations</span>
+              <h2>AI 推荐教练</h2>
+            </div>
+            <button class="btn ghost" id="rematchBtn" type="button">重新匹配</button>
+          </div>
+
+          <div class="results-shell">
+            <div class="ai-explain" id="aiExplain">
+              <div>
+                <h3>AI 推荐分析</h3>
+                <p id="aiExplainText">根据你的减脂目标、训练频率和预算，系统优先推荐距离较近、评分较高、擅长新手减脂训练的教练。</p>
+              </div>
+              <button class="btn dark" type="button" data-start-match>刷新结果</button>
+            </div>
+
+            <div class="empty-state" id="emptyState">
+              <div>
+                <strong>匹配结果将在这里生成</strong>
+                <p>点击“开始智能匹配”，AI 会模拟分析你的目标、频率、预算和训练偏好，并展示排序后的教练卡片。</p>
+              </div>
+            </div>
+
+            <div class="loading" id="matchLoading">
+              <div>
+                <div class="loader"></div>
+                <strong>AI 正在分析…</strong>
+                <p>正在计算目标、距离、评分、预算和成功案例权重</p>
+              </div>
+            </div>
+
+            <div class="coach-grid" id="coachGrid" aria-live="polite"></div>
+
+            <div class="result-guide" id="resultGuide">
+              <div>
+                <h3>还没找到满意的教练？</h3>
+                <p>可以重新生成一组推荐，或回到需求区微调目标、预算和训练风格。</p>
+              </div>
+              <div class="guide-actions">
+                <button class="btn dark" type="button" data-start-match>重新匹配</button>
+                <button class="btn ghost" id="adjustNeedsBtn" type="button">调整需求</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="bottom-cta">
+        <div class="container">
+          <div class="cta-card">
+            <div>
+              <h2>不知道怎么开始健身？让 AI 帮你选</h2>
+              <p>先从目标和频率开始，AI 会把距离、口碑、价格和成功案例一起纳入推荐。</p>
+            </div>
+            <button class="btn" id="bottomRematchBtn" type="button">立即重新匹配</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="bookingModal" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-head">
+        <div>
+          <h3 id="modalTitle">预约体验课</h3>
+          <p id="modalCoachName">选择一个可预约时间</p>
+        </div>
+        <button class="close-btn" type="button" id="closeModal" aria-label="关闭">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="booking-step" id="bookingStep">
+          <strong>可选时间</strong>
+          <div class="time-grid" id="timeGrid">
+            <button class="time-option selected" type="button">周二 19:30</button>
+            <button class="time-option" type="button">周三 12:00</button>
+            <button class="time-option" type="button">周五 20:00</button>
+            <button class="time-option" type="button">周日 10:30</button>
+          </div>
+          <button class="btn dark" id="confirmBooking" type="button">确认预约体验课</button>
+          <p class="modal-note" id="bookingHint">体验课为 45 分钟，系统会预留 15 分钟沟通训练目标和身体情况。</p>
+        </div>
+        <div class="success-step" id="successStep">
+          <div class="success-mark">✓</div>
+          <h4>预约成功</h4>
+          <p class="modal-note">体验课已为你预留，正式上课前教练会先确认训练目标和身体状态。</p>
+          <p class="modal-note">已添加到你的训练记录中</p>
+          <div class="success-summary">
+            <div class="success-box">
+              <span>教练</span>
+              <b id="successCoachName">Mia Chen</b>
+            </div>
+            <div class="success-box">
+              <span>预约时间</span>
+              <b id="successTime">周二 19:30</b>
+            </div>
+          </div>
+          <div class="success-actions">
+            <button class="btn dark" id="returnHomeBtn" type="button">返回首页</button>
+            <button class="btn ghost" id="continueBrowsingBtn" type="button">继续浏览教练</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const recommendationsByGoal = {
+      fatLoss: [
+        {
+          id: "mia-chen",
+          name: "Mia Chen",
+          gym: "CoreFit Studio",
+          avatar: "https://randomuser.me/api/portraits/women/44.jpg",
+          distance: "2.3km",
+          rating: "4.9",
+          reviews: "186人评价",
+          pricePerSession: "¥280/节",
+          match: 92,
+          tags: ["减脂专家", "新手友好", "力量训练"],
+          profile: {
+            goals: ["fatLoss"],
+            experiences: ["beginner", "regular"],
+            frequencies: ["1", "3"],
+            styles: ["patient", "data"],
+            equipment: ["gym", "free"],
+            budget: "280"
+          },
+          students: "420+学员",
+          cases: ["减脂成功", "围度管理"],
+          reason: "根据你的减脂目标和每周 2-3 次训练频率，该教练在新手减脂和习惯建立上的匹配度最高。"
+        },
+        {
+          id: "alex-zhou",
+          name: "Alex Zhou",
+          gym: "Urban Strength Lab",
+          avatar: "https://randomuser.me/api/portraits/men/32.jpg",
+          distance: "3.8km",
+          rating: "4.8",
+          reviews: "126人评价",
+          pricePerSession: "¥360/节",
+          match: 85,
+          tags: ["增肌", "减脂专家", "数据跟踪"],
+          profile: {
+            goals: ["fatLoss", "muscle"],
+            experiences: ["regular", "advanced"],
+            frequencies: ["3", "5"],
+            styles: ["data", "strict"],
+            equipment: ["free", "gym"],
+            budget: "380"
+          },
+          students: "300+学员",
+          cases: ["体态改善", "平台期突破"],
+          reason: "你的预算覆盖该教练课程，且他擅长用力量训练提高基础代谢，适合想稳步减脂的人。"
+        },
+        {
+          id: "lin-kiki",
+          name: "林可 Kiki",
+          gym: "Shape Room 24",
+          avatar: "https://randomuser.me/api/portraits/women/68.jpg",
+          distance: "1.6km",
+          rating: "4.7",
+          reviews: "98人评价",
+          pricePerSession: "¥220/节",
+          match: 78,
+          tags: ["新手友好", "体态改善", "核心训练"],
+          profile: {
+            goals: ["fatLoss", "posture"],
+            experiences: ["beginner"],
+            frequencies: ["1", "3"],
+            styles: ["patient"],
+            equipment: ["gym", "pilates"],
+            budget: "280"
+          },
+          students: "260+学员",
+          cases: ["体态改善", "腰腹塑形"],
+          reason: "距离优势明显，价格更轻，适合作为低压力的入门选择。"
+        }
+      ],
+      muscle: [
+        {
+          id: "ethan-li",
+          name: "Ethan Li",
+          gym: "Iron Method Club",
+          avatar: "https://randomuser.me/api/portraits/men/76.jpg",
+          distance: "2.9km",
+          rating: "4.9",
+          reviews: "211人评价",
+          pricePerSession: "¥420/节",
+          match: 92,
+          tags: ["增肌", "力量训练", "数据跟踪"],
+          profile: {
+            goals: ["muscle"],
+            experiences: ["regular", "advanced"],
+            frequencies: ["3", "5"],
+            styles: ["data", "strict"],
+            equipment: ["free"],
+            budget: "500"
+          },
+          students: "510+学员",
+          cases: ["深蹲提升", "肌肉增长"],
+          reason: "你的目标偏增肌力量，该教练在周期计划和自由重量教学上的成功案例最集中。"
+        },
+        {
+          id: "chris-wang",
+          name: "Chris Wang",
+          gym: "Urban Strength Lab",
+          avatar: "https://randomuser.me/api/portraits/men/41.jpg",
+          distance: "4.1km",
+          rating: "4.8",
+          reviews: "143人评价",
+          pricePerSession: "¥380/节",
+          match: 85,
+          tags: ["力量训练", "增肌", "高要求"],
+          profile: {
+            goals: ["muscle"],
+            experiences: ["regular", "advanced"],
+            frequencies: ["3", "5"],
+            styles: ["strict", "data"],
+            equipment: ["free", "gym"],
+            budget: "380"
+          },
+          students: "330+学员",
+          cases: ["卧推提升", "肩背塑形"],
+          reason: "你的预算和训练频率适合他的小周期课程，匹配度高但距离稍远。"
+        },
+        {
+          id: "zhao-yiming",
+          name: "赵一鸣",
+          gym: "PeakForm Fitness",
+          avatar: "https://randomuser.me/api/portraits/men/15.jpg",
+          distance: "1.9km",
+          rating: "4.6",
+          reviews: "87人评价",
+          pricePerSession: "¥260/节",
+          match: 78,
+          tags: ["增肌", "新手友好", "器械训练"],
+          profile: {
+            goals: ["muscle"],
+            experiences: ["beginner", "regular"],
+            frequencies: ["1", "3"],
+            styles: ["patient"],
+            equipment: ["gym"],
+            budget: "280"
+          },
+          students: "190+学员",
+          cases: ["基础力量", "训练习惯"],
+          reason: "价格和距离友好，更适合刚开始尝试系统增肌训练的用户。"
+        }
+      ],
+      posture: [
+        {
+          id: "nora-xu",
+          name: "Nora Xu",
+          gym: "Align Studio",
+          avatar: "https://randomuser.me/api/portraits/women/21.jpg",
+          distance: "1.8km",
+          rating: "4.9",
+          reviews: "164人评价",
+          pricePerSession: "¥320/节",
+          match: 92,
+          tags: ["体态改善", "新手友好", "核心训练"],
+          profile: {
+            goals: ["posture"],
+            experiences: ["beginner", "regular"],
+            frequencies: ["1", "3"],
+            styles: ["patient"],
+            equipment: ["gym", "pilates"],
+            budget: "380"
+          },
+          students: "390+学员",
+          cases: ["圆肩改善", "骨盆稳定"],
+          reason: "你选择了体态改善，系统优先推荐擅长动作评估和低冲击训练的教练。"
+        },
+        {
+          id: "grace-lin",
+          name: "Grace Lin",
+          gym: "CoreFit Studio",
+          avatar: "https://randomuser.me/api/portraits/women/55.jpg",
+          distance: "2.6km",
+          rating: "4.8",
+          reviews: "119人评价",
+          pricePerSession: "¥360/节",
+          match: 85,
+          tags: ["普拉提", "体态改善", "呼吸训练"],
+          profile: {
+            goals: ["posture", "rehab"],
+            experiences: ["beginner", "regular"],
+            frequencies: ["1", "3"],
+            styles: ["patient", "data"],
+            equipment: ["pilates"],
+            budget: "380"
+          },
+          students: "280+学员",
+          cases: ["体态改善", "核心激活"],
+          reason: "她的普拉提器械和核心训练经历与你的器械偏好匹配较好。"
+        },
+        {
+          id: "ben-sun",
+          name: "Ben Sun",
+          gym: "Motion Base Gym",
+          avatar: "https://randomuser.me/api/portraits/men/64.jpg",
+          distance: "4.4km",
+          rating: "4.7",
+          reviews: "102人评价",
+          pricePerSession: "¥300/节",
+          match: 78,
+          tags: ["力量训练", "体态改善", "灵活性"],
+          profile: {
+            goals: ["posture", "rehab"],
+            experiences: ["regular", "advanced"],
+            frequencies: ["3", "5"],
+            styles: ["strict", "data"],
+            equipment: ["free", "gym"],
+            budget: "280"
+          },
+          students: "240+学员",
+          cases: ["肩颈放松", "髋部灵活"],
+          reason: "综合评分稳定，但通勤距离较远，因此排序低于前两位。"
+        }
+      ],
+      rehab: [
+        {
+          id: "daniel-he",
+          name: "Daniel He",
+          gym: "Motion Base Gym",
+          avatar: "https://randomuser.me/api/portraits/men/52.jpg",
+          distance: "2.1km",
+          rating: "4.9",
+          reviews: "138人评价",
+          pricePerSession: "¥480/节",
+          match: 92,
+          tags: ["运动康复", "体态改善", "新手友好"],
+          profile: {
+            goals: ["rehab"],
+            experiences: ["beginner", "regular"],
+            frequencies: ["1", "3"],
+            styles: ["patient"],
+            equipment: ["gym", "pilates"],
+            budget: "500"
+          },
+          students: "310+学员",
+          cases: ["膝盖稳定", "腰背恢复"],
+          reason: "你的目标偏康复，系统优先推荐有动作筛查和低风险训练经验的教练。"
+        },
+        {
+          id: "sophia-gu",
+          name: "Sophia Gu",
+          gym: "Align Studio",
+          avatar: "https://randomuser.me/api/portraits/women/39.jpg",
+          distance: "3.2km",
+          rating: "4.8",
+          reviews: "121人评价",
+          pricePerSession: "¥420/节",
+          match: 85,
+          tags: ["运动康复", "核心训练", "呼吸训练"],
+          profile: {
+            goals: ["rehab", "posture"],
+            experiences: ["beginner", "regular"],
+            frequencies: ["1", "3"],
+            styles: ["patient", "data"],
+            equipment: ["pilates", "gym"],
+            budget: "500"
+          },
+          students: "270+学员",
+          cases: ["腰背舒缓", "核心重建"],
+          reason: "她的核心重建课程与你的低冲击训练需求较匹配。"
+        },
+        {
+          id: "wu-hao",
+          name: "吴昊 Hao",
+          gym: "PeakForm Fitness",
+          avatar: "https://randomuser.me/api/portraits/men/23.jpg",
+          distance: "1.4km",
+          rating: "4.6",
+          reviews: "76人评价",
+          pricePerSession: "¥260/节",
+          match: 78,
+          tags: ["新手友好", "力量训练", "灵活性"],
+          profile: {
+            goals: ["rehab", "posture"],
+            experiences: ["beginner"],
+            frequencies: ["1", "3"],
+            styles: ["patient"],
+            equipment: ["gym"],
+            budget: "280"
+          },
+          students: "180+学员",
+          cases: ["训练恢复", "基础稳定"],
+          reason: "距离和价格有优势，但康复专项案例少于前两位。"
+        }
+      ]
+    };
+
+    const state = {
+      goal: "fatLoss",
+      experience: "beginner",
+      frequency: "3",
+      style: "patient",
+      equipment: "gym"
+    };
+
+    const goalCopy = {
+      fatLoss: {
+        focus: "8周减脂计划",
+        reason: "新手减脂优先",
+        explain: "根据你的减脂目标、训练频率和预算，系统优先推荐距离较近、评分较高、擅长新手减脂训练的教练。"
+      },
+      muscle: {
+        focus: "12周增肌周期",
+        reason: "力量增长优先",
+        explain: "根据你的增肌目标和预算，系统优先推荐擅长自由重量、周期训练和数据跟踪的教练。"
+      },
+      posture: {
+        focus: "体态评估训练",
+        reason: "动作质量优先",
+        explain: "根据你的体态改善目标，系统优先推荐擅长核心激活、肩颈调整和低冲击训练的教练。"
+      },
+      rehab: {
+        focus: "低风险恢复训练",
+        reason: "训练安全优先",
+        explain: "根据你的运动康复目标，系统优先推荐有动作筛查经验、强度控制稳定、评价中安全感更高的教练。"
+      }
+    };
+
+    const groups = document.querySelectorAll(".option-group");
+    const budgetSelect = document.getElementById("budget");
+    const startButtons = document.querySelectorAll("[data-start-match]");
+    const rematchBtn = document.getElementById("rematchBtn");
+    const adjustNeedsBtn = document.getElementById("adjustNeedsBtn");
+    const bottomRematchBtn = document.getElementById("bottomRematchBtn");
+    const resultsSection = document.getElementById("results");
+    const matcherSection = document.getElementById("matcher");
+    const emptyState = document.getElementById("emptyState");
+    const matchLoading = document.getElementById("matchLoading");
+    const coachGrid = document.getElementById("coachGrid");
+    const resultGuide = document.getElementById("resultGuide");
+    const aiExplain = document.getElementById("aiExplain");
+    const aiExplainText = document.getElementById("aiExplainText");
+    const coachName = document.getElementById("coachName");
+    const matchScore = document.getElementById("matchScore");
+    const planFocus = document.getElementById("planFocus");
+    const matchReason = document.getElementById("matchReason");
+    const modal = document.getElementById("bookingModal");
+    const modalCoachName = document.getElementById("modalCoachName");
+    const closeModal = document.getElementById("closeModal");
+    const confirmBooking = document.getElementById("confirmBooking");
+    const timeGrid = document.getElementById("timeGrid");
+    const bookingStep = document.getElementById("bookingStep");
+    const successStep = document.getElementById("successStep");
+    const successCoachName = document.getElementById("successCoachName");
+    const successTime = document.getElementById("successTime");
+    const returnHomeBtn = document.getElementById("returnHomeBtn");
+    const continueBrowsingBtn = document.getElementById("continueBrowsingBtn");
+    const continueKicker = document.getElementById("continueKicker");
+    const continueTitle = document.getElementById("continueTitle");
+    const continueReason = document.getElementById("continueReason");
+    const continueCoachLink = document.getElementById("continueCoachLink");
+    const continueAvatar = document.getElementById("continueAvatar");
+    const continueCoachName = document.getElementById("continueCoachName");
+    const continueCoachMeta = document.getElementById("continueCoachMeta");
+    let activeCoachName = "";
+    let activeCoachId = "";
+
+    const userStorageKey = "fitmatchUserExperience";
+    const goalLabels = {
+      fatLoss: "减脂塑形",
+      muscle: "增肌力量",
+      posture: "体态改善",
+      rehab: "运动康复"
+    };
+
+    const experienceLabels = {
+      beginner: "刚开始练",
+      regular: "规律训练",
+      advanced: "高阶训练"
+    };
+
+    const frequencyLabels = {
+      1: "每周 1 次训练",
+      3: "每周 2-3 次训练",
+      5: "每周 4 次以上训练"
+    };
+
+    const styleLabels = {
+      patient: "耐心细致",
+      strict: "高要求",
+      data: "数据跟踪"
+    };
+
+    const equipmentLabels = {
+      gym: "综合健身房",
+      free: "自由重量",
+      pilates: "普拉提器械"
+    };
+
+    const reasonTags = {
+      goal: "目标专项",
+      experience: "训练经验",
+      frequency: "训练频率",
+      style: "训练风格",
+      equipment: "器械偏好",
+      budget: "预算范围"
+    };
+
+    const defaultUserData = {
+      goals: [],
+      preferences: null,
+      bookings: [],
+      viewedCoaches: [],
+      lastGoal: "",
+      lastSelectedCoachId: ""
+    };
+
+    function readUserData() {
+      try {
+        return { ...defaultUserData, ...JSON.parse(localStorage.getItem(userStorageKey)) };
+      } catch (error) {
+        return { ...defaultUserData };
+      }
+    }
+
+    function writeUserData(data) {
+      localStorage.setItem(userStorageKey, JSON.stringify({ ...defaultUserData, ...data }));
+    }
+
+    function findCoachById(id) {
+      return Object.values(recommendationsByGoal).flat().find(item => item.id === id);
+    }
+
+    function findCoachByName(name) {
+      return Object.values(recommendationsByGoal).flat().find(item => item.name === name);
+    }
+
+    function upsertRecent(list, item, limit = 4) {
+      return [item, ...list.filter(entry => entry.id !== item.id)].slice(0, limit);
+    }
+
+    function getSelectedLabel(groupName) {
+      return document.querySelector(`.option-group[data-group="${groupName}"] .option.selected`)?.textContent.trim() || "";
+    }
+
+    function getBudgetLabel() {
+      return budgetSelect.options[budgetSelect.selectedIndex]?.textContent.trim() || "";
+    }
+
+    function scoreCoach(coach) {
+      const profile = coach.profile || {};
+      const budgetGap = Math.abs(Number(profile.budget || budgetSelect.value) - Number(budgetSelect.value));
+      const matchedReasons = [];
+      let score = 40 + Math.round((coach.match - 78) * 0.28);
+
+      if (profile.goals?.includes(state.goal)) {
+        score += 16;
+        matchedReasons.push(reasonTags.goal);
+      }
+
+      if (profile.experiences?.includes(state.experience)) {
+        score += 8;
+        matchedReasons.push(reasonTags.experience);
+      }
+
+      if (profile.frequencies?.includes(state.frequency)) {
+        score += 6;
+        matchedReasons.push(reasonTags.frequency);
+      }
+
+      if (profile.styles?.includes(state.style)) {
+        score += 6;
+        matchedReasons.push(reasonTags.style);
+      }
+
+      if (profile.equipment?.includes(state.equipment)) {
+        score += 4;
+        matchedReasons.push(reasonTags.equipment);
+      }
+
+      if (budgetGap === 0) {
+        score += 4;
+        matchedReasons.push(reasonTags.budget);
+      } else if (budgetGap <= 100) {
+        score += 2;
+      } else {
+        score -= 4;
+      }
+
+      if (
+        state.experience === "advanced" &&
+        state.frequency === "5" &&
+        state.style === "strict" &&
+        profile.experiences?.includes("advanced") &&
+        profile.frequencies?.includes("5") &&
+        profile.styles?.includes("strict")
+      ) {
+        score += 4;
+      }
+
+      return {
+        value: Math.max(68, Math.min(98, score)),
+        matchedReasons
+      };
+    }
+
+    function buildCardReason(coach, scoreDetails) {
+      const selectedGoal = goalLabels[state.goal] || getSelectedLabel("goal");
+      const selectedFrequency = frequencyLabels[state.frequency] || getSelectedLabel("frequency");
+      const hasGentleStart = state.experience === "beginner" || scoreDetails.matchedReasons.includes(reasonTags.experience);
+      const lineOne = `${selectedGoal}这件事，他带得稳。`;
+      const lineTwo = hasGentleStart
+        ? "适合先把基础练顺。"
+        : selectedFrequency === "每周 4 次以上训练"
+          ? "频率高，也能撑住。"
+          : "节奏不急，容易坚持。";
+
+      return [lineOne, lineTwo];
+    }
+
+    function buildShortRecommendation(coach) {
+      const selectedGoal = goalLabels[state.goal] || getSelectedLabel("goal");
+      const selectedFrequency = frequencyLabels[state.frequency] || getSelectedLabel("frequency");
+      return [
+        `${coach.name} 更适合你现在开始。`,
+        `${selectedGoal}和${selectedFrequency}能接上。`,
+        "先试一节，压力小一点。"
+      ].map(line => `<span>${line}</span>`).join("");
+    }
+
+    function getRankedCoaches() {
+      return [...recommendationsByGoal[state.goal]]
+        .map(coach => {
+          const scoreDetails = scoreCoach(coach);
+          return {
+            ...coach,
+            computedMatch: scoreDetails.value,
+            reasonLines: buildCardReason(coach, scoreDetails)
+          };
+        })
+        .sort((first, second) => second.computedMatch - first.computedMatch || second.match - first.match);
+    }
+
+    function savePreferences() {
+      const data = readUserData();
+      data.preferences = {
+        goal: state.goal,
+        goalLabel: getSelectedLabel("goal"),
+        budget: budgetSelect.value,
+        budgetLabel: getBudgetLabel(),
+        style: state.style,
+        styleLabel: getSelectedLabel("style"),
+        updatedAt: new Date().toISOString()
+      };
+      data.goals = data.preferences.goalLabel ? [data.preferences.goalLabel] : [];
+      data.lastGoal = state.goal;
+      writeUserData(data);
+      renderContinueRecommendation();
+    }
+
+    function saveViewedCoach(coach) {
+      const data = readUserData();
+      data.viewedCoaches = upsertRecent(data.viewedCoaches || [], {
+        id: coach.id,
+        name: coach.name,
+        gym: coach.gym,
+        avatar: coach.avatar,
+        match: coach.match,
+        pricePerSession: coach.pricePerSession,
+        viewedAt: new Date().toISOString()
+      });
+      data.lastGoal = state.goal;
+      data.lastSelectedCoachId = coach.id;
+      writeUserData(data);
+    }
+
+    function saveBooking(coach, time) {
+      const data = readUserData();
+      data.bookings = [{
+        id: `${coach.id}-${Date.now()}`,
+        coachId: coach.id,
+        coachName: coach.name,
+        gym: coach.gym,
+        avatar: coach.avatar,
+        time,
+        status: "已预约体验课",
+        bookedAt: new Date().toISOString()
+      }, ...(data.bookings || [])].slice(0, 5);
+      data.lastGoal = state.goal;
+      data.lastSelectedCoachId = coach.id;
+      data.viewedCoaches = upsertRecent(data.viewedCoaches || [], {
+        id: coach.id,
+        name: coach.name,
+        gym: coach.gym,
+        avatar: coach.avatar,
+        match: coach.match,
+        pricePerSession: coach.pricePerSession,
+        viewedAt: new Date().toISOString()
+      });
+      writeUserData(data);
+    }
+
+    function renderContinueRecommendation() {
+      const data = readUserData();
+      const recommendedCoach = findCoachById(data.lastSelectedCoachId) || recommendationsByGoal[data.lastGoal]?.[0] || recommendationsByGoal.fatLoss[0];
+      const goalText = data.preferences?.goalLabel || goalLabels[data.lastGoal] || "减脂塑形";
+      continueKicker.textContent = `上次偏好 · ${goalText}`;
+      continueTitle.textContent = `从 ${recommendedCoach.name} 的训练节奏继续`;
+      continueReason.textContent = `你最近关注了${goalText}和${recommendedCoach.tags.slice(0, 2).join("、")}，推荐继续了解这位匹配度较高的教练。`;
+      continueCoachLink.href = `coach.html?coach=${recommendedCoach.id}`;
+      continueAvatar.src = recommendedCoach.avatar;
+      continueAvatar.alt = `${recommendedCoach.name} 推荐教练头像`;
+      continueCoachName.textContent = recommendedCoach.name;
+      continueCoachMeta.textContent = `${recommendedCoach.gym} · ${recommendedCoach.match}% Match · ${recommendedCoach.pricePerSession}`;
+    }
+
+    function updateRecommendation() {
+      const coaches = getRankedCoaches();
+      const topCoach = coaches[0];
+      const copy = goalCopy[state.goal];
+      coachName.textContent = topCoach.name;
+      matchScore.textContent = `${topCoach.computedMatch}%`;
+      planFocus.textContent = copy.focus;
+      matchReason.textContent = topCoach.reasonLines[0];
+      aiExplainText.innerHTML = buildShortRecommendation(topCoach);
+    }
+
+    function renderCoaches() {
+      const coaches = getRankedCoaches();
+      coachGrid.innerHTML = coaches.map((coach, index) => `
+        <article class="coach-card" style="--delay: ${index * 120}ms" data-coach-id="${coach.id}" tabindex="0" role="link" aria-label="查看 ${coach.name} 教练详情">
+          <div class="coach-top">
+            <img class="coach-avatar" src="${coach.avatar}" alt="${coach.name} 头像" />
+            <div class="coach-title">
+              <h3>${coach.name}</h3>
+              <p>${coach.gym}</p>
+            </div>
+            <span class="match-badge">${coach.computedMatch}% Match</span>
+          </div>
+          <div class="coach-meta">
+            <div class="meta-box"><b>${coach.distance}</b><span>距离</span></div>
+            <div class="meta-box"><b>${coach.rating}</b><span>${coach.reviews}</span></div>
+            <div class="meta-box"><b>${coach.students}</b><span>已服务学员</span></div>
+          </div>
+          <div class="tag-row">${coach.tags.map(tag => `<span class="tag">${tag}</span>`).join("")}</div>
+          <div class="case-row">${coach.cases.map(item => `<span class="case-tag">${item}</span>`).join("")}</div>
+          <div class="choice-hint">${index === 0 ? `${coach.computedMatch}%同目标用户会选择这位教练` : "和你类似的人，大多从这里开始"}</div>
+          <p class="reason"><strong>推荐理由：</strong>${coach.reasonLines.map(line => `<span>${line}</span>`).join("")}</p>
+          <div class="card-footer">
+            <div class="price">${coach.pricePerSession} <small>体验课可抵扣</small></div>
+            <button class="btn dark book-btn" type="button" data-coach="${coach.name}">看看适不适合我</button>
+          </div>
+        </article>
+      `).join("");
+
+      document.querySelectorAll(".coach-card").forEach(card => {
+        card.addEventListener("click", event => {
+          if (event.target.closest("button")) return;
+          const coachId = card.dataset.coachId;
+          const coach = findCoachById(coachId);
+          if (coach) saveViewedCoach(coach);
+          window.location.href = `coach.html?coach=${coachId}`;
+        });
+
+        card.addEventListener("keydown", event => {
+          if (event.key !== "Enter" && event.key !== " ") return;
+          event.preventDefault();
+          const coachId = card.dataset.coachId;
+          const coach = findCoachById(coachId);
+          if (coach) saveViewedCoach(coach);
+          window.location.href = `coach.html?coach=${coachId}`;
+        });
+      });
+
+      document.querySelectorAll(".book-btn").forEach(button => {
+        button.addEventListener("click", () => openBooking(button.dataset.coach));
+      });
+    }
+
+    function startMatch() {
+      updateRecommendation();
+      resultsSection.scrollIntoView({ behavior: "smooth", block: "start" });
+      emptyState.style.display = "none";
+      coachGrid.classList.remove("is-visible");
+      resultGuide.classList.remove("is-visible");
+      aiExplain.classList.remove("is-visible");
+      matchLoading.classList.add("is-visible");
+
+      window.setTimeout(() => {
+        matchLoading.classList.remove("is-visible");
+        aiExplain.classList.add("is-visible");
+        renderCoaches();
+        coachGrid.classList.add("is-visible");
+        resultGuide.classList.add("is-visible");
+      }, 1000);
+    }
+
+    function openBooking(name) {
+      activeCoachName = name;
+      const coach = findCoachByName(name);
+      activeCoachId = coach?.id || "";
+      if (coach) saveViewedCoach(coach);
+      modalCoachName.textContent = `${name} · 选择一个可预约时间`;
+      bookingStep.classList.remove("is-hidden");
+      successStep.classList.remove("is-visible");
+      modal.classList.add("is-open");
+      modal.setAttribute("aria-hidden", "false");
+      document.body.classList.add("modal-open");
+    }
+
+    function closeBooking() {
+      modal.classList.remove("is-open");
+      modal.setAttribute("aria-hidden", "true");
+      document.body.classList.remove("modal-open");
+      confirmBooking.textContent = "确认预约体验课";
+      bookingStep.classList.remove("is-hidden");
+      successStep.classList.remove("is-visible");
+      modalCoachName.textContent = "选择一个可预约时间";
+    }
+
+    function showBookingSuccess() {
+      const selectedTime = timeGrid.querySelector(".time-option.selected").textContent;
+      const coach = findCoachById(activeCoachId) || findCoachByName(activeCoachName);
+      if (coach) saveBooking(coach, selectedTime);
+      successCoachName.textContent = activeCoachName;
+      successTime.textContent = selectedTime;
+      modalCoachName.textContent = "体验课已成功预约";
+      bookingStep.classList.add("is-hidden");
+      successStep.classList.add("is-visible");
+      renderContinueRecommendation();
+    }
+
+    groups.forEach(group => {
+      group.addEventListener("click", event => {
+        const button = event.target.closest(".option");
+        if (!button) return;
+        group.querySelectorAll(".option").forEach(item => item.classList.remove("selected"));
+        button.classList.add("selected");
+        state[group.dataset.group] = button.dataset.value;
+        updateRecommendation();
+        if (group.dataset.group === "goal" || group.dataset.group === "style") {
+          savePreferences();
+        }
+      });
+    });
+
+    budgetSelect.addEventListener("change", () => {
+      savePreferences();
+    });
+
+    startButtons.forEach(button => {
+      button.addEventListener("click", startMatch);
+    });
+
+    rematchBtn.addEventListener("click", startMatch);
+
+    adjustNeedsBtn.addEventListener("click", () => {
+      matcherSection.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+
+    bottomRematchBtn.addEventListener("click", startMatch);
+
+    closeModal.addEventListener("click", closeBooking);
+
+    modal.addEventListener("click", event => {
+      if (event.target === modal) closeBooking();
+    });
+
+    timeGrid.addEventListener("click", event => {
+      const button = event.target.closest(".time-option");
+      if (!button) return;
+      timeGrid.querySelectorAll(".time-option").forEach(item => item.classList.remove("selected"));
+      button.classList.add("selected");
+    });
+
+    confirmBooking.addEventListener("click", () => {
+      showBookingSuccess();
+    });
+
+    returnHomeBtn.addEventListener("click", () => {
+      closeBooking();
+      document.getElementById("top").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+
+    continueBrowsingBtn.addEventListener("click", () => {
+      closeBooking();
+      resultsSection.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && modal.classList.contains("is-open")) closeBooking();
+    });
+
+    updateRecommendation();
+    renderContinueRecommendation();
+  </script>
+</body>
+</html>
